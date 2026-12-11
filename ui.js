@@ -424,6 +424,7 @@ export function desactivarModoCantidad() {
       kicker = "Seleccionar",
       options = [],
       value = "",
+      startAtTop = false,
     }) {
       const root = asegurar();
       if (resolver) root._cerrar();
@@ -453,13 +454,14 @@ export function desactivarModoCantidad() {
         root.setAttribute("aria-hidden", "false");
         document.body.classList.add("modal-abierto");
         requestAnimationFrame(() => root.querySelector(".app-choice-close")?.focus({ preventScroll: true }));
-        setTimeout(
-          () =>
-            list
-              .querySelector(".seleccionada")
-              ?.scrollIntoView({ block: "nearest" }),
-          30,
-        );
+        if (startAtTop) {
+          list.scrollTop = 0;
+        } else {
+          setTimeout(
+            () => list.querySelector(".seleccionada")?.scrollIntoView({ block: "nearest" }),
+            30,
+          );
+        }
       });
     },
   };

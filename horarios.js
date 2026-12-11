@@ -26,69 +26,10 @@ let permisoEdicionServidor = false;
 const detalles = new Map();
 let resumenHoyDatos = new Map();
 let resumenHoyClave = "";
-const HORARIOS_CACHE_TTL = 30000;
-const HORARIOS_CACHE_MAX_ENTRADAS = 24;
-const HORARIOS_CACHE_MAX_EDAD = 7 * 24 * 60 * 60 * 1000;
-const HORARIOS_CACHE_PREFIJO = "autoservicio_horarios_cache_v1040:";
 const horariosPeticiones = new Map();
-function cacheHorariosUsuario() {
-  return String(usuarioHorarios()?.usuario || "anon").trim().toLowerCase();
-}
-function cacheHorariosKey(tipo, extra = "") {
-  return `${HORARIOS_CACHE_PREFIJO}${cacheHorariosUsuario()}:${tipo}:${extra}`;
-}
-function entradasCacheHorariosUsuario() {
-  const prefijo = `${HORARIOS_CACHE_PREFIJO}${cacheHorariosUsuario()}:`;
-  const ahora = Date.now();
-  const entradas = [];
-  for (let i = localStorage.length - 1; i >= 0; i -= 1) {
-    const key = localStorage.key(i);
-    if (!key?.startsWith(prefijo)) continue;
-    try {
-      const valor = JSON.parse(localStorage.getItem(key) || "null");
-      const ts = Number(valor?.ts) || 0;
-      if (!ts || ahora - ts > HORARIOS_CACHE_MAX_EDAD) {
-        localStorage.removeItem(key);
-        continue;
-      }
-      entradas.push({ key, ts });
-    } catch {
-      localStorage.removeItem(key);
-    }
-  }
-  return entradas;
-}
-function limitarCacheHorarios() {
-  const entradas = entradasCacheHorariosUsuario().sort((a, b) => b.ts - a.ts);
-  for (const entrada of entradas.slice(HORARIOS_CACHE_MAX_ENTRADAS)) {
-    localStorage.removeItem(entrada.key);
-  }
-}
-function leerCacheHorarios(tipo, extra = "") {
-  try {
-    const key = cacheHorariosKey(tipo, extra);
-    const x = JSON.parse(localStorage.getItem(key) || "null");
-    if (!x?.data) return null;
-    if (!Number(x.ts) || Date.now() - Number(x.ts) > HORARIOS_CACHE_MAX_EDAD) {
-      localStorage.removeItem(key);
-      return null;
-    }
-    return x;
-  } catch {
-    return null;
-  }
-}
-function guardarCacheHorarios(tipo, extra, data) {
-  try {
-    localStorage.setItem(
-      cacheHorariosKey(tipo, extra),
-      JSON.stringify({ ts: Date.now(), data }),
-    );
-    limitarCacheHorarios();
-  } catch {}
-}
+// Los datos operativos se consultan al servidor, sin copias persistentes.
+function guardarCacheHorarios() {}
 async function fetchHorariosUnico(url, key, { forzar = false } = {}) {
-  const cache = leerCacheHorarios("api", key);
   // Los horarios operativos siempre se consultan al servidor; la copia local
   // se conserva solo como respaldo y no se muestra como dato vigente.
   if (horariosPeticiones.has(key)) return horariosPeticiones.get(key);
@@ -97,7 +38,6 @@ async function fetchHorariosUnico(url, key, { forzar = false } = {}) {
     const data = await r.json();
     if (!r.ok || !data.ok)
       throw new Error(data.mensaje || "No se pudieron cargar los horarios");
-    guardarCacheHorarios("api", key, data);
     return data;
   })().finally(() => horariosPeticiones.delete(key));
   horariosPeticiones.set(key, prom);
@@ -803,11 +743,11 @@ function actualizarAcciones() {
   if (c)
     c.textContent = seleccion.size
       ? `${seleccion.size} casilla${seleccion.size > 1 ? "s" : ""} seleccionada${seleccion.size > 1 ? "s" : ""}`
-      : "Seleccioná una o más casillas";
+      : `Pincel: ${opcionesSelectorTurnos().find(o => o.value === turnoPincel)?.label || "Sin asignar"}`;
   const aplicar = $("horariosPaint");
-  if (aplicar) aplicar.disabled = !seleccion.size || !modoEdicion;
+  if (aplicar) aplicar.disabled = !modoEdicion || !puedeEditar();
   const limpiar = $("horariosClearSelection");
-  if (limpiar) limpiar.classList.toggle("oculto", !seleccion.size);
+  if (limpiar) limpiar.classList.add("oculto");
 
   const modo = $("horariosModoEstado");
   if (modo) modo.textContent = modoEdicion ? "Modo edición" : "Modo lectura";
@@ -816,6 +756,7 @@ function aplicarTurnoASeleccion(turno) {
   if (!seleccion.size || !puedeEditar() || !modoEdicion) return;
   seleccion.forEach((k) => {
     const [e, d] = k.split("::");
+    if (!puedeEditarEmpleado(e)) return;
     const dataKey = clave(e, Number(d));
     const anterior = datos.get(dataKey) || "";
     const sinAsignar = turno === "__sin_asignar__";
@@ -1055,6 +996,12 @@ function opcionesSelectorTurnos() {
   const horarios = TURNOS.filter((t) =>
     idsConfigurados.has(String(t.id)) &&
     t.id !== "personalizado" && !especialesOrden.includes(t.id)
+  ).sort((a, b) =>
+    Number(a.tipo === "cortado") - Number(b.tipo === "cortado") ||
+    a.inicio.localeCompare(b.inicio) ||
+    a.fin.localeCompare(b.fin) ||
+    (a.inicio2 || "").localeCompare(b.inicio2 || "") ||
+    (a.fin2 || "").localeCompare(b.fin2 || "")
   ).map(convertir);
 
   return [
@@ -1087,6 +1034,7 @@ async function abrirSelectorTurnos(evento) {
       title: "Seleccionar horario",
       kicker: "Pintar con",
       options: opcionesSelectorTurnos(),
+      startAtTop: true,
       value: opcionesSelectorTurnos().some((opcion) => opcion.value === turnoPincel)
         ? turnoPincel : "__sin_asignar__",
     });
@@ -1127,7 +1075,7 @@ function crearControlesEdicionCalendario() {
     acciones.innerHTML = `
       <div class="horarios-edit-buttons">
         <button id="horariosPaint" type="button" class="horarios-action-paint" disabled>
-          <span aria-hidden="true">✎</span><strong>Pintar</strong>
+          <span aria-hidden="true">✎</span><strong>Cambiar horario</strong>
         </button>
         <button id="horariosSaveChanges" type="button" class="horarios-action-save" disabled>
           <span aria-hidden="true">✓</span><strong>Guardar</strong>
@@ -1145,7 +1093,7 @@ function crearControlesEdicionCalendario() {
 
   organizarControlesCalendario();
   $("btnHorariosEditar").onclick = entrarModoEdicion;
-  $("horariosPaint").onclick = () => aplicarTurnoASeleccion(turnoPincel);
+  $("horariosPaint").onclick = entrarModoEdicion;
   $("horariosClearSelection").onclick = () => {
     seleccion.clear();
     renderTabla();
@@ -1247,12 +1195,9 @@ function actualizarColumnaEmpleados() {
   t.classList.toggle("empleados-compactos", w.scrollLeft > 24);
 }
 function alternarCelda(e, d) {
-  if (!puedeEditar() || !modoEdicion) return;
-  const k = keyCelda(e, d);
-  if (seleccion.has(k)) seleccion.delete(k);
-  else seleccion.add(k);
-  renderTabla();
-  actualizarAcciones();
+  if (!puedeEditar() || !modoEdicion || !puedeEditarEmpleado(e)) return;
+  seleccion = new Set([keyCelda(e, d)]);
+  aplicarTurnoASeleccion(turnoPincel);
 }
 function seleccionarRango(e2, d2) {
   if (!seleccionInicio || !puedeEditar() || !modoEdicion) return;
@@ -1265,8 +1210,7 @@ function seleccionarRango(e2, d2) {
       if (puedeEditarEmpleado(empleados[i]))
         seleccion.add(keyCelda(empleados[i], d));
   }
-  renderTabla();
-  actualizarAcciones();
+  aplicarTurnoASeleccion(turnoPincel);
 }
 function celdaDesdePunto(x, y) {
   return (
@@ -1979,65 +1923,16 @@ function detalleTurnoConfig(t) {
     ? `${t.inicio} - ${t.fin} / ${t.inicio2} - ${t.fin2}`
     : `${t.inicio} - ${t.fin}`;
 }
-function confirmarUnificacionHorarios(grupos, repetidos, sector) {
-  return new Promise(resolve => {
-    const dialog = document.createElement("dialog");
-    dialog.setAttribute("aria-label", "Unificar horarios duplicados");
-    dialog.style.cssText = "padding:0;border:0;border-radius:18px;width:min(620px,calc(100% - 24px));max-height:90dvh;color:#111827;background:white;box-shadow:0 24px 80px #0005;";
-    const style = document.createElement("style");
-    style.textContent = ".horarios-unificar::backdrop{background:#18223599;backdrop-filter:blur(3px)}";
-    dialog.className = "horarios-unificar";
-    dialog.innerHTML = `<div style="display:flex;flex-direction:column;max-height:90dvh"><header style="background:linear-gradient(120deg,#ff1248,#d90038);color:white;padding:22px"><strong style="font-size:21px">Unificar horarios duplicados</strong><div style="margin-top:6px;font-size:14px">${esc(sector)} · ${repetidos} registros duplicados</div></header><div style="overflow:auto;padding:20px;min-height:0"><p style="margin:0 0 16px;font-size:14px">Revisá los horarios antes de confirmar. Las asignaciones pasarán al horario conservado y adoptarán su color.</p>${grupos.map(grupo => `<section style="border:1px solid #dce3ed;border-radius:12px;margin-bottom:12px;padding:12px"><strong>${esc(detalleTurnoConfig(grupo[0]))}</strong>${grupo.map((t,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eef1f5;margin-top:6px"><span style="width:24px;height:24px;border-radius:7px;background:${escAttr(t.color)};flex:none"></span><div style="flex:1;font-size:13px">${esc(nombreColorTurno(t.color))}<div style="color:#526078">${Number(t.usos)||0} asignaciones</div></div><strong style="font-size:12px;color:${i===0?'#087747':'#b42318'}">${i===0?'Se conserva':'Se elimina'}</strong></div>`).join('')}</section>`).join('')}</div><footer style="display:flex;justify-content:flex-end;gap:10px;padding:16px;border-top:1px solid #e2e8f0"><button type="button" data-cancel style="background:white;color:#111827;border:1px solid #dce3ed;border-radius:9px;padding:12px;font:inherit;cursor:pointer">Cancelar</button><button type="button" data-confirm style="background:#f51445;color:white;border:0;border-radius:9px;padding:12px;font:inherit;font-weight:600;cursor:pointer">Unificar horarios</button></footer></div>`;
-    const finish = value => { dialog.close(); dialog.remove(); style.remove(); resolve(value); };
-    dialog.querySelector('[data-cancel]').onclick = () => finish(false);
-    dialog.querySelector('[data-confirm]').onclick = () => finish(true);
-    dialog.addEventListener('cancel', e => { e.preventDefault(); finish(false); });
-    document.head.append(style); document.body.append(dialog); dialog.showModal();
-    dialog.querySelector('[data-cancel]').focus();
-  });
-}
-async function unificarTurnosDuplicados() {
-  const sector = sectorActual;
-  const boton = $("btnHorariosUnificarDuplicados");
-  if (boton) boton.disabled = true;
-  try {
-    const items = await window.AutoservicioHorariosConfig.cargarRemoto(sector, true);
-    const grupos = new Map();
-    for (const t of items) {
-      const clave = [t.tipo,t.inicio,t.fin,t.tipo === "cortado" ? t.inicio2 : "",t.tipo === "cortado" ? t.fin2 : ""].join("|");
-      if (!grupos.has(clave)) grupos.set(clave, []);
-      grupos.get(clave).push(t);
-    }
-    const duplicados = [...grupos.values()].filter(g => g.length > 1).map(g => g.sort((a,b)=>(b.usos||0)-(a.usos||0)||a.id.localeCompare(b.id)));
-    const repetidos = duplicados.reduce((n,g)=>n+g.length-1,0);
-    if (!repetidos) return mensajeConfig("horariosConfigMensaje", "No hay horarios duplicados en este sector.");
-    if (!(await confirmarUnificacionHorarios(duplicados,repetidos,sector))) return;
-    if (sector !== sectorActual) return;
-    const base = window.API_BASE_URL || window.AutoservicioConfig?.API_BASE_URL;
-    const r = await fetch(`${base}/horarios/turnos/unificar-duplicados`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sector })
-    });
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok || !data.ok) throw new Error(data.mensaje || "No se pudieron unificar los horarios.");
-    await window.AutoservicioHorariosConfig.cargarRemoto(sectorActual);
-    renderListaTurnosConfig();
-    cargarTurnosConfigurados();
-    renderTodo();
-    mensajeConfig("horariosConfigMensaje", `Se unificaron ${data.eliminados} horarios duplicados.`);
-  } catch (e) {
-    mensajeConfig("horariosConfigMensaje", e.message, "error");
-  } finally { if (boton) boton.disabled = false; }
-}
 function renderListaTurnosConfig() {
   const cont = $("horariosConfigLista");
   if (!cont) return;
-  const items = window.AutoservicioHorariosConfig?.cargar?.(sectorActual) || [];
-  const unificar = $("btnHorariosUnificarDuplicados");
-  if (unificar) {
-    const claves = items.map(t => [t.tipo,t.inicio,t.fin,t.tipo === "cortado" ? t.inicio2 : "",t.tipo === "cortado" ? t.fin2 : ""].join("|"));
-    unificar.classList.toggle("oculto", new Set(claves).size === claves.length);
-  }
+  const items = [...(window.AutoservicioHorariosConfig?.cargar?.(sectorActual) || [])].sort((a, b) =>
+    Number(a.tipo === "cortado") - Number(b.tipo === "cortado") ||
+    a.inicio.localeCompare(b.inicio) ||
+    a.fin.localeCompare(b.fin) ||
+    (a.inicio2 || "").localeCompare(b.inicio2 || "") ||
+    (a.fin2 || "").localeCompare(b.fin2 || "")
+  );
   cont.innerHTML = items.length
     ? items
         .map(
@@ -2720,16 +2615,4 @@ window.addEventListener("autoservicio:sesion", (event) => {
   if (event.detail?.usuario && moduloHorariosActivo) void cargarContextoHorarios();
 });
 
-// El botón se instala sin alterar el resto de los controles del módulo.
-window.addEventListener("DOMContentLoaded", () => {
-  const lista = document.getElementById("horariosConfigLista");
-  if (!lista || document.getElementById("btnHorariosUnificarDuplicados")) return;
-  const boton = document.createElement("button");
-  boton.id = "btnHorariosUnificarDuplicados";
-  boton.type = "button";
-  boton.className = "horarios-config-primary oculto";
-  boton.textContent = "Unificar horarios duplicados";
-  boton.style.marginBottom = "12px";
-  boton.addEventListener("click", unificarTurnosDuplicados);
-  lista.before(boton);
-});
+
