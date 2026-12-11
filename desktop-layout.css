@@ -151,7 +151,7 @@ body[data-screen="anotar"] #pantallaAnotar .repo-workspace {
   }
 
   body[data-screen="anotar"] #pantallaAnotar .repo-pro-header {
-    align-items: flex-end !important;
+    align-items: center !important;
     gap: 28px !important;
   }
 
@@ -747,3 +747,11 @@ body.en-precios #pantallaPrecios .precio-desktop-load-btn:focus-visible {
 
 /* Faltantes comparte la distribución de las otras listas. */
 @media(min-width:951px){body[data-screen="anotar"] #pantallaAnotar .repo-workspace.repo-mostrando-faltantes{grid-template-columns:minmax(0,1fr) 310px!important}}
+
+@media (min-width:901px) {
+  body.en-anotar #pantallaAnotar .repo-pro-header :is(.repo-header-load-btn,.repo-edit-list-btn) {
+    background:#fff !important; color:#e60038 !important; border:1px solid #fff !important;
+    border-radius:14px !important; box-shadow:none !important; min-height:46px;
+  }
+  body.en-anotar #pantallaAnotar .repo-pro-header .repo-edit-list-btn:disabled { opacity:.55; }
+}

@@ -1,13 +1,18 @@
+import { autorizarRepo } from "./reposicion-permisos.js?v=1";
 import { API_BASE_URL } from './config.js?v=1960-d21-cierre-etapa6-010926';
 const $ = id => document.getElementById(id);
 let visible = false;
+let lista = 'faltantes';
+const nombreLista = () => lista === 'green' ? 'Green' : 'Faltantes';
+const pestañas = ['repoTabFaltantes','repoTabGreen'];
+let mutaciones = 0;
 let items = [];
 let peticion = 0;
 let reinicioEnCurso = false;
 let productoEnEdicion = null;
 const escapar = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function api(ruta, options={}) {
-  const res = await fetch(`${String(API_BASE_URL || '').replace(/\/$/,'')}/reposicion/faltantes${ruta}`, {
+  const res = await fetch(`${String(API_BASE_URL || '').replace(/\/$/,'')}/reposicion/${lista}${ruta}`, {
     ...options, cache:'no-store', headers:{'Content-Type':'application/json',...(options.headers||{})}
   });
   const tipo = res.headers.get('content-type') || '';
@@ -32,6 +37,7 @@ function dibujar() {
     nuevaLista.disabled = !productos || reinicioEnCurso || Boolean(errorConexion);
     nuevaLista.setAttribute('aria-disabled', String(nuevaLista.disabled));
   }
+  if (visible && $('btnRepoNuevaListaDesktop')) $('btnRepoNuevaListaDesktop').disabled = nuevaLista.disabled;
   const unidades = items.reduce((total, item) => total + (Number(item.cantidad) || 0), 0);
   const fechas = items.map(item => Date.parse(item.actualizado || '')).filter(Number.isFinite);
   const ultimaFecha = fechas.length ? new Date(Math.max(...fechas)) : null;
@@ -39,7 +45,7 @@ function dibujar() {
   if ($('repoFaltantesResumenUnidades')) $('repoFaltantesResumenUnidades').textContent = `${unidades} un.`;
   if ($('repoFaltantesResumenActualizado')) $('repoFaltantesResumenActualizado').textContent = ultimaFecha ? ultimaFecha.toLocaleString('es-AR', {dateStyle:'short',timeStyle:'short'}) : '—';
   const recientes = $('repoFaltantesRecientesContenido');
-  if (recientes) recientes.innerHTML = ultimaFecha ? `<div class="repo-recent-item"><strong>Faltantes · Compartida</strong><small>${escapar(ultimaFecha.toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'}))}</small><span>${productos} prod.</span></div>` : '<p class="repo-faltantes-sin-recientes">Aún no hay listas recientes.</p>';
+  if (recientes) recientes.innerHTML = ultimaFecha ? `<div class="repo-recent-item"><strong>${nombreLista()} · Compartida</strong><small>${escapar(ultimaFecha.toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'}))}</small><span>${productos} prod.</span></div>` : '<p class="repo-faltantes-sin-recientes">Aún no hay listas recientes.</p>';
   const q = ($('repoFaltantesBuscar')?.value || '').toLocaleLowerCase('es').trim();
   const visibles = items.filter(x => x.nombre.toLocaleLowerCase('es').includes(q) && (filtro === 'todos' || (filtro === 'pendientes' ? !x.conseguido : x.conseguido)))
     .sort((a,b) => Number(a.conseguido)-Number(b.conseguido));
@@ -94,22 +100,24 @@ function editarProducto(id) {
 async function guardarProducto() {
   const cantidad = Number($('repoFaltantesEditarCantidad').value);
   if (!Number.isSafeInteger(cantidad) || cantidad < 1 || cantidad > 99999) { mostrarError(new Error('Ingresá una cantidad entre 1 y 99999.')); return; }
-  const boton = $('repoFaltantesEditarGuardar'); boton.disabled = true;
+  const boton = $('repoFaltantesEditarGuardar'); boton.disabled = true; mutaciones++;
   try { await api(`/${productoEnEdicion}`, {method:'PATCH',body:JSON.stringify({cantidad})}); cerrarModal('repoFaltantesEditar'); await refrescar(); }
   catch(error) { mostrarError(error); await refrescar(); }
-  finally { boton.disabled = false; }
+  finally { boton.disabled = false; mutaciones--; }
 }
 async function eliminarProducto() {
+  if (!await autorizarRepo("eliminar")) return;
   if (!await confirmarFaltantes('Se eliminará este producto de la lista compartida para todos los usuarios.', 'Eliminar producto')) return;
-  const boton = $('repoFaltantesEditarEliminar'); boton.disabled = true;
+  const boton = $('repoFaltantesEditarEliminar'); boton.disabled = true; mutaciones++;
   try { await api(`/${productoEnEdicion}`, {method:'DELETE'}); cerrarModal('repoFaltantesEditar'); await refrescar(); }
   catch(error) { mostrarError(error); await refrescar(); }
-  finally { boton.disabled = false; }
+  finally { boton.disabled = false; mutaciones--; }
 }
 
 async function empezarNuevaLista() {
+  if (!await autorizarRepo("reiniciar")) return;
   if (reinicioEnCurso || !items.length || errorConexion) return;
-  if (!await confirmarFaltantes('Se eliminarán todos los productos de Faltantes para todos los usuarios.', 'Empezar nueva lista')) return;
+  if (!await confirmarFaltantes(`Se eliminarán todos los productos de ${nombreLista()} para todos los usuarios.`, 'Empezar nueva lista')) return;
   const ids = items.map(item => Number(item.id));
   reinicioEnCurso = true;
   dibujar();
@@ -140,19 +148,29 @@ async function refrescar() {
 function ocultar() {
   visible = false;
   $('repoFaltantesPanel')?.classList.add('oculto');
-  $('repoTabFaltantes')?.classList.remove('activo');
-  $('repoTabFaltantes')?.setAttribute('aria-pressed','false');
+  for (const id of pestañas) { $(id)?.classList.remove('activo'); $(id)?.setAttribute('aria-pressed','false'); }
   document.querySelector('#pantallaAnotar .repo-main-column')?.classList.remove('repo-mostrando-faltantes');
   document.querySelector('#pantallaAnotar .repo-workspace')?.classList.remove('repo-mostrando-faltantes');
   $('repoFaltantesResumen')?.classList.add('oculto');
   $('repoFaltantesRecientes')?.classList.add('oculto');
 }
-window.RepoFaltantes = { ocultar };
-function mostrar() {
+window.RepoFaltantes = { ocultar, activa: () => visible, abrirEditor, empezarNuevaLista };
+function mostrar(nueva) {
+  if (mutaciones || reinicioEnCurso || ['repoFaltantesModal','repoFaltantesEditar','repoFaltantesConfirmar'].some(id => !$(id)?.classList.contains('oculto'))) return;
+  if (lista !== nueva) {
+    ++peticion; items = []; errorConexion = ''; filtro = 'todos';
+    $('repoFaltantesBuscar').value = '';
+    $('repoFaltantesFiltroMenu').querySelectorAll('button').forEach(b => b.classList.toggle('activo', b.dataset.faltantesFiltro === 'todos'));
+  }
+  lista = nueva;
   visible = true;
+  $('btnRepoNuevaListaDesktop')?.setAttribute('aria-label', `Empezar nueva lista ${nombreLista()}`);
+  $('repoCompartidaTitulo').textContent = `Productos en ${nombreLista()}`;
+  $('repoFaltantesPanel').setAttribute('aria-label', `Lista ${nombreLista()} compartida`);
+  document.querySelectorAll('[data-repo-compartida-nombre]').forEach(el => el.textContent = `${nombreLista().toUpperCase()} · COMPARTIDA`);
+  dibujar();
   document.querySelectorAll('#pantallaAnotar [data-repo-lista]').forEach(b=>b.classList.remove('activo'));
-  $('repoTabFaltantes').classList.add('activo');
-  $('repoTabFaltantes').setAttribute('aria-pressed','true');
+  for (const id of pestañas) { const activo = id === (lista === 'green' ? 'repoTabGreen' : 'repoTabFaltantes'); $(id).classList.toggle('activo', activo); $(id).setAttribute('aria-pressed', String(activo)); }
   $('repoFaltantesPanel').classList.remove('oculto');
   document.querySelector('#pantallaAnotar .repo-main-column')?.classList.add('repo-mostrando-faltantes');
   document.querySelector('#pantallaAnotar .repo-workspace')?.classList.add('repo-mostrando-faltantes');
@@ -162,7 +180,8 @@ function mostrar() {
 }
 function iniciar() {
   dibujar();
-  $('repoTabFaltantes')?.addEventListener('click', mostrar);
+  $('repoTabFaltantes')?.addEventListener('click', () => mostrar('faltantes'));
+  $('repoTabGreen')?.addEventListener('click', () => mostrar('green'));
   $('repoFaltantesBuscar')?.addEventListener('input', dibujar);
   $('repoFaltantesNueva')?.addEventListener('click', empezarNuevaLista);
   // El botón flotante es compartido con las listas personales. Cuando está
@@ -195,20 +214,22 @@ function iniciar() {
   $('repoFaltantesForm')?.addEventListener('submit', async e => {
     e.preventDefault(); const lineas = parsearLineas($('repoFaltantesTexto').value);
     if (!lineas.length) { window.alert('Escribí al menos un producto.'); return; }
-    const boton = e.currentTarget.querySelector('button[type="submit"]'); boton.disabled = true;
+    const boton = e.currentTarget.querySelector('button[type="submit"]'); boton.disabled = true; mutaciones++;
     try {
       for (const {nombre,cantidad} of lineas) await api('', {method:'POST',body:JSON.stringify({nombre,cantidad})});
       $('repoFaltantesTexto').value=''; cerrarEditor(); await refrescar();
-    } catch(error) { mostrarError(error); await refrescar(); } finally { boton.disabled=false; }
+    } catch(error) { mostrarError(error); await refrescar(); } finally { boton.disabled=false; mutaciones--; }
   });
   $('repoFaltantesListado')?.addEventListener('click', async e => {
     const boton = e.target.closest('[data-accion]'); if (!boton) return;
     const id = boton.closest('[data-id]')?.dataset.id;
     if (boton.dataset.accion === 'estado') {
+      mutaciones++;
       try { await api(`/${id}`, {method:'PATCH',body:JSON.stringify({conseguido:boton.getAttribute('aria-pressed') !== 'true'})}); await refrescar(); }
-      catch(error) { mostrarError(error); await refrescar(); }
+      catch(error) { mostrarError(error); await refrescar(); } finally { mutaciones--; }
     } else if (boton.dataset.accion === 'editar') { editarProducto(id); }
   });
+  window.addEventListener('online', () => { if (visible) refrescar(); });
   document.addEventListener('visibilitychange', () => { if(visible && !document.hidden) refrescar(); });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();

@@ -1,3 +1,4 @@
+import { autorizarRepo } from "./reposicion-permisos.js?v=1";
 import { API_BASE_URL } from "./config.js?v=1960-d21-cierre-etapa6-010926";
 import { iniciarScanner, detenerScanner } from "./scanner.js?v=1990-ios-scan-zoom-280926";
 import {
@@ -306,13 +307,13 @@ export function inicializarReposicion() {
 // La pestaña Faltantes tiene un formulario y un endpoint independientes.
 // Nunca dirigir sus botones globales a Lista 1/2 (listaActual conserva la última personal).
 function faltantesSeleccionada() {
-  return document.getElementById("repoTabFaltantes")?.getAttribute("aria-pressed") === "true";
+  return Boolean(window.RepoFaltantes?.activa());
 }
 function abrirCargaFaltantesSiCorresponde() {
   if (!faltantesSeleccionada()) return false;
   cerrarMenuCarga();
   cerrarSelectorCargaMovil();
-  document.getElementById("repoFaltantesNueva")?.click();
+  window.RepoFaltantes?.abrirEditor();
   return true;
 }
 
@@ -395,6 +396,7 @@ function registroEdicionLista() {
 }
 
 function actualizarControlesLista() {
+  if (faltantesSeleccionada()) return;
   const deshabilitarNuevaLista = !registros.length || operacionEnCurso;
   [$("btnRepoNuevaListaDesktop"), $("btnRepoNuevaListaInline")].forEach((button) => {
     if (button) button.disabled = deshabilitarNuevaLista;
@@ -469,6 +471,7 @@ async function guardarEditorProductoLista() {
 }
 
 async function eliminarDesdeEditorProductoLista() {
+  if (!await autorizarRepo("eliminar")) return;
   const registro = registroEdicionLista();
   if (!registro || operacionEnCurso) return;
   const confirmar = await window.AutoservicioDialog?.confirm?.({
@@ -534,6 +537,7 @@ export function prepararReposicion() {
 }
 
 function sincronizarSelectorListas() {
+  if (faltantesSeleccionada()) return;
   document.querySelectorAll("[data-repo-lista]").forEach((b) => {
     const activo = String(b.dataset.repoLista || "1") === listaActual;
     b.classList.toggle("activo", activo);
@@ -562,6 +566,7 @@ async function seleccionarLista(valor, { refrescar = true } = {}) {
   // Cerrar siempre la vista compartida antes de evaluar si la lista ya estaba seleccionada.
   // De lo contrario, al volver desde Faltantes queda superpuesta la lista compartida.
   window.RepoFaltantes?.ocultar();
+  actualizarControlesLista();
   if (listaActual === nueva && refrescar) {
     sincronizarSelectorListas();
     await refrescarReposicion({ mostrarCarga: true });
@@ -1149,7 +1154,9 @@ function ocultarToast() {
   }
 }
 
-function abrirModalNuevaLista() {
+async function abrirModalNuevaLista() {
+  if (faltantesSeleccionada()) return window.RepoFaltantes.empezarNuevaLista();
+  if (!await autorizarRepo("reiniciar")) return;
   if (operacionEnCurso || !registros.length) return;
   const modal = $("repoNuevaListaModal");
   if (!modal) return confirmarNuevaLista();

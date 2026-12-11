@@ -70,6 +70,7 @@ const {
   obtenerEstadoCatalogoPublicoDb,
   listarRubrosPublicosDb,
   listarProductosPublicosDb,
+  importarMasVendidosDb,
   obtenerEstadoCatalogoAdminDb,
   listarRubrosAdminDb,
   listarSubrubrosCatalogoDb,
@@ -1104,6 +1105,7 @@ app.get("/catalogo/api/productos", async (req, res) => {
       rubro: req.query.rubro,
       subrubro: req.query.subrubro,
       destacado: String(req.query.destacado || "") === "1",
+      masVendidos: req.query.masVendidos === "1",
     });
     res.json({ ok: true, ...resultado });
   } catch (error) {
@@ -1710,7 +1712,7 @@ app.put("/admin/compras/proveedores/:id", requerirAdministrador, (req,res)=>{
 // durante pruebas, recargas o reintentos. No se persisten archivos en disco.
 const cacheLecturaFacturas = new Map();
 const FACTURA_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
-const FACTURA_PARSER_VERSION = "2026-10-09-texto-pdf-v1";
+const FACTURA_PARSER_VERSION = "2026-11-25-fiscal-v3";
 const FACTURA_CACHE_MAX = 40;
 function guardarCacheLecturaFactura(clave, factura) {
   cacheLecturaFacturas.set(clave, { factura, ts: Date.now() });
@@ -1756,15 +1758,15 @@ async function analizarFacturaRequest(req, res) {
 
     const instrucciones = `Leé este comprobante argentino de compra con máxima precisión y transcribí lo impreso, sin reconstruir importes. REGLAS CRÍTICAS:
 1) El proveedor/emisor es quien EMITE la factura (encabezado, junto a su CUIT/domicilio). Nunca uses localidad, provincia ni datos del cliente/comprador como proveedor. "SEÑOR/ES", "CLIENTE" o "RECEPTOR" identifican al comprador, no al proveedor.
-2) Conservá exactamente los importes impresos a 2 decimales. No recalcules, no redondees ni corrijas precio_unitario, subtotal de línea, netos, IVA o total aunque matemáticamente difieran por centavos.
+2) Conservá exactamente los importes impresos a 2 decimales. No recalcules, no redondees ni corrijas netos, IVA o total aunque matemáticamente difieran por centavos.
 3) No extraigas el detalle de productos o ítems: esta pantalla solo necesita datos generales, impuestos y totales.
 4) subtotal/neto_gravado/iva_total/total deben venir de los totales explícitamente impresos. En alicuotas_iva devolvé cada alícuota explícitamente discriminada con su neto e IVA; si no se discrimina, devolvé []. Los cálculos sirven solo para detectar una posible inconsistencia; nunca para reemplazar el valor leído.
 5) Si un campo no es legible o no es inequívoco, devolvé vacío/0 y agregá su nombre a campos_revision. No completes con una palabra cercana.
 6) Fechas YYYY-MM-DD. Separá punto de venta y número preservando ceros a la izquierda. En comprobante CONSERVÁ la letra si está impresa: Factura A/B/C, Nota de crédito A/B/C, Nota de débito A/B/C o Remito. condicion_fiscal: Responsable Inscripto, Monotributo, Exento, Consumidor Final o vacío. condicion_pago: Contado, Cuenta corriente, Transferencia, Tarjeta, Cheque o vacío. moneda: Pesos o Dólares.
-7) Para tickets/fotos, prestá especial atención a encabezado, CUIT del emisor, número, fecha, renglones y bloque final de neto/IVA/TOTAL.
+7) Para tickets/fotos, prestá especial atención a encabezado, CUIT del emisor, número, fecha y bloque final de neto/IVA/TOTAL.
 8) Revisá especialmente el PIE de página y los recuadros finales del comprobante. vencimiento_cae es EXCLUSIVAMENTE el vencimiento de CAE/CAEA (por ejemplo Vto. CAE). Si no está impreso, devolvé cadena vacía.
 9) No infieras condicion_pago. Texto como "Pesos $..." o "FORMA DE PAGO" sin medio explícito NO significa transferencia ni contado: devolvé vacío.
-10) No asumas IVA 21%. En Factura C o cuando no se discrimine alícuota, usá 0 en el item salvo que esté inequívocamente impresa. Si se imprimen neto e IVA, transcribilos aunque el cálculo difiera por centavos.
+10) No asumas IVA 21%. En Factura C o cuando no se discrimine alícuota, no inventes alícuotas ni importes. Si se imprimen neto e IVA, transcribilos aunque el cálculo difiera por centavos.
 11) Separá SIEMPRE los impuestos/percepciones impresos: iibb = percepción/retención de Ingresos Brutos (IIBB); percepcion_iva = percepción IVA; ganancias = percepción/retención de Ganancias; otros_impuestos = únicamente conceptos impositivos que no entren en esos campos. NUNCA sumes IIBB + percepción IVA dentro de otros_impuestos.
 12) Si el comprobante imprime "Perc. IIBB NQN", "Percepción IIBB" o equivalente, cargalo en iibb. Si imprime "Perc. IVA", "Percepción IVA" o equivalente, cargalo en percepcion_iva.
 13) El IVA discriminado (por ejemplo "Total IVA 21%") va en iva_21/iva_total y NO en percepcion_iva. Son conceptos diferentes.
@@ -1828,29 +1830,6 @@ async function analizarFacturaRequest(req, res) {
       return res.status(502).json({ error: `No se pudo analizar la factura: ${normalizarTexto(data?.error?.message) || `HTTP ${respuesta.status}`}` });
     }
     if (!factura) return res.status(502).json({ error: "El analizador no devolvió datos válidos de la factura." });
-
-    // Rescate determinista: a veces el modelo lee correctamente los importes y
-    // los menciona en observaciones, pero deja el campo estructurado en 0. Antes
-    // de cachear, recuperamos únicamente conceptos inequívocamente etiquetados.
-    const obs = normalizarTexto(factura.observaciones);
-    const importeObservacion = (...patrones) => {
-      for (const patron of patrones) {
-        const m = obs.match(patron);
-        if (!m?.[1]) continue;
-        const n = Number(String(m[1]).replace(/\./g, "").replace(",", "."));
-        if (Number.isFinite(n) && n > 0) return n;
-      }
-      return 0;
-    };
-    if (!(Number(factura.iibb) > 0)) factura.iibb = importeObservacion(/(?:perc(?:epci[oó]n)?\.?\s*)?iibb(?:\s+nqn)?\s+(?:de\s+)?\$?\s*([0-9.]+,[0-9]{2})/i);
-    if (!(Number(factura.percepcion_iva) > 0)) factura.percepcion_iva = importeObservacion(/perc(?:epci[oó]n)?\.?\s*iva\s+(?:de\s+)?\$?\s*([0-9.]+,[0-9]{2})/i);
-    if (!(Number(factura.iva_21) > 0)) factura.iva_21 = importeObservacion(/(?:total\s+)?iva\s*21\s*%\s+(?:de\s+)?\$?\s*([0-9.]+,[0-9]{2})/i);
-    if (!(Number(factura.iva_total) > 0) && Number(factura.iva_21) > 0) factura.iva_total = Number(factura.iva_21);
-
-    // Si "otros impuestos" era exactamente la suma de IIBB + percepción IVA,
-    // era una agrupación errónea: una vez separados, no debe duplicarse el total.
-    const separados = Number(factura.iibb || 0) + Number(factura.percepcion_iva || 0);
-    if (separados > 0 && Math.abs(Number(factura.otros_impuestos || 0) - separados) < 0.02) factura.otros_impuestos = 0;
 
     const tiempoMs = Date.now() - inicioIA;
     guardarCacheLecturaFactura(claveCache, factura);
@@ -1971,14 +1950,28 @@ app.get('/admin/catalogo/historial', requerirAdministrador, async (req,res) => {
   try { res.json({ok:true,...await listarHistorialCatalogo(req.query)}); }
   catch(e) { console.error(e); res.status(500).json({ok:false,mensaje:'No se pudo cargar el historial'}); }
 });
+app.post("/admin/catalogo/mas-vendidos", requerirAdministrador, async (req,res) => {
+  const nombres = req.body?.nombres;
+  if (!Array.isArray(nombres) || !nombres.length || nombres.length > 25 || nombres.some(n => typeof n !== 'string' || !n.trim() || n.length > 500)) return res.status(400).json({ok:false,mensaje:'Ranking inválido'});
+  try { await asegurarEsquemaCatalogoPublico(); const resultado = await conTransaccionInventarioProductos(cliente => importarMasVendidosDb(nombres,cliente)); res.json({ok:true,...resultado}); }
+  catch(e) { res.status(400).json({ok:false,mensaje:e.message}); }
+});
 app.get("/admin/catalogo/auto-stock", requerirAdministrador, async (req, res) => {
-  try { res.json({ ok: true, habilitado: await obtenerAutoStockCatalogoDb() }); }
+  try { res.json({ ok: true, ...await obtenerAutoStockCatalogoDb() }); }
   catch (error) { res.status(500).json({ ok: false, mensaje: error.message }); }
 });
 app.put("/admin/catalogo/auto-stock", requerirAdministrador, async (req, res) => {
-  if (typeof req.body?.habilitado !== "boolean") return res.status(400).json({ ok: false, mensaje: "Valor inválido" });
-  try { res.json({ ok: true, habilitado: await guardarAutoStockCatalogoDb(req.body.habilitado) }); }
-  catch (error) { res.status(500).json({ ok: false, mensaje: error.message }); }
+  const {habilitado, stockMinimo, requiereImagen, ocultarSinStock} = req.body || {};
+  if ([habilitado, requiereImagen, ocultarSinStock].some(v => typeof v !== "boolean") || typeof stockMinimo !== "number" || !Number.isFinite(stockMinimo) || stockMinimo < 0) return res.status(400).json({ok:false,mensaje:"Configuración inválida"});
+  try {
+    await asegurarEsquemaCatalogoPublico();
+    const config = await conTransaccionInventarioProductos(async cliente => {
+      const config = await guardarAutoStockCatalogoDb({habilitado,stockMinimo,requiereImagen,ocultarSinStock},cliente);
+      await sincronizarVisibilidadStockCatalogoDb([],cliente);
+      return config;
+    });
+    res.json({ok:true,...config});
+  } catch (error) { res.status(500).json({ok:false,mensaje:error.message}); }
 });
 
 app.get("/admin/catalogo/estado", requerirAdministrador, async (req, res) => {
@@ -5458,10 +5451,7 @@ async function ejecutarImportacionProductos(items, aplicarCambios = true) {
     const sincronizacion = await conTransaccionInventarioProductos(async (cliente) => {
       await reemplazarCatalogoDb(catalogo, cliente);
       const rubros = await sincronizarRubrosImportadosCatalogoDb(catalogo, cliente);
-      const autoStock = await obtenerAutoStockCatalogoDb(cliente);
-      const stockCatalogo = autoStock
-        ? await sincronizarVisibilidadStockCatalogoDb(catalogo, cliente)
-        : { omitido: true, motivo: "Publicación automática desactivada" };
+      const stockCatalogo = await sincronizarVisibilidadStockCatalogoDb(catalogo, cliente);
       await cliente.query("UPDATE catalog_import_settings SET updated_at=NOW() WHERE id=1");
       const dependencias = await sincronizarProductosMaestrosEnTodaLaApp(catalogo, cliente);
       const provisionalesConciliados = await conciliarProductosProvisionalesDb(catalogo, cliente);
@@ -7504,19 +7494,65 @@ app.delete('/proveedores/compartidos/:coleccion/registros/:id', requerirSesion, 
     res.json(resultado);
   } catch(e) { console.error('Proveedores registro DELETE:',e);res.status(400).json({ok:false,mensaje:e.message||'No se pudo eliminar'}); }
 });
-const faltantesCompartidos = require('./db-faltantes');
-app.get('/reposicion/faltantes', requerirAlgunModulo('anotar'), async (req,res) => {
+// Permisos de reposición por usuario, persistidos en PostgreSQL.
+const esAdminRepo = u => ["administrador", "administracion"].includes(u?.rol);
+let esquemaPermisosRepo;
+function asegurarPermisosRepo() {
+  return esquemaPermisosRepo ||= query(`CREATE TABLE IF NOT EXISTS replenishment_permissions (
+    usuario TEXT PRIMARY KEY, eliminar BOOLEAN NOT NULL DEFAULT FALSE,
+    reiniciar BOOLEAN NOT NULL DEFAULT FALSE
+  )`).catch(e => { esquemaPermisosRepo = null; throw e; });
+}
+async function permisosRepo(u) {
+  if (esAdminRepo(u)) return { eliminar: true, reiniciar: true };
+  await asegurarPermisosRepo();
+  const r = await query('SELECT eliminar, reiniciar FROM replenishment_permissions WHERE usuario=$1', [u.usuario]);
+  return r.rows[0] || { eliminar: false, reiniciar: false };
+}
+function exigirPermisoRepo(accion) {
+  return async (req,res,next) => {
+    try {
+      if (!(await permisosRepo(req.usuario))[accion]) return res.status(403).json({ok:false,mensaje:'No tenés permiso para realizar esta acción en reposición'});
+      next();
+    } catch(e) { res.status(503).json({ok:false,mensaje:'No se pudieron verificar los permisos de lista'}); }
+  };
+}
+app.get('/reposicion/permisos', requerirAlgunModulo('anotar'), async (req,res) => {
+  try { res.json({ok:true, permisos:await permisosRepo(req.usuario)}); }
+  catch(e) { res.status(503).json({ok:false,mensaje:'No se pudieron consultar los permisos'}); }
+});
+app.get('/reposicion/permisos/usuarios', requerirAdministrador, async (req,res) => {
+  try {
+    const usuarios = (await obtenerUsuarios()).filter(u => u.activo && (esAdminRepo(u) || u.permisos?.anotar));
+    res.json({ok:true,usuarios:await Promise.all(usuarios.map(async u => ({usuario:u.usuario,nombre:u.nombre,admin:esAdminRepo(u),...await permisosRepo(u)})))});
+  } catch(e) { res.status(503).json({ok:false,mensaje:'No se pudieron consultar los usuarios'}); }
+});
+app.put('/reposicion/permisos/usuarios', requerirAdministrador, async (req,res) => {
+  try {
+    const filas=req.body?.usuarios;
+    const validos=new Set((await obtenerUsuarios()).filter(u=>u.activo && !esAdminRepo(u) && u.permisos?.anotar).map(u=>u.usuario));
+    if (!Array.isArray(filas) || filas.some(u=>!u || !validos.has(u.usuario) || typeof u.eliminar!=='boolean' || typeof u.reiniciar!=='boolean') || new Set(filas.map(u=>u.usuario)).size!==filas.length) return res.status(400).json({ok:false,mensaje:'Permisos inválidos'});
+    await asegurarPermisosRepo();
+    await query(`INSERT INTO replenishment_permissions(usuario,eliminar,reiniciar)
+      SELECT usuario,eliminar,reiniciar FROM jsonb_to_recordset($1::jsonb) AS x(usuario text, eliminar boolean, reiniciar boolean)
+      ON CONFLICT(usuario) DO UPDATE SET eliminar=EXCLUDED.eliminar,reiniciar=EXCLUDED.reiniciar`,[JSON.stringify(filas)]);
+    res.json({ok:true});
+  } catch(e) { res.status(503).json({ok:false,mensaje:'No se pudieron guardar los permisos'}); }
+});
+const listasCompartidas = require('./db-faltantes');
+for (const [ruta, faltantesCompartidos] of [['faltantes', listasCompartidas], ['green', listasCompartidas.green]]) {
+app.get(`/reposicion/${ruta}`, requerirAlgunModulo('anotar'), async (req,res) => {
   try {res.json({ok:true,registros:await faltantesCompartidos.listar()});}
   catch(e){console.error('Faltantes GET:',e);res.status(500).json({ok:false,mensaje:'No se pudo consultar la lista compartida'});}
 });
-app.post('/reposicion/faltantes', requerirAlgunModulo('anotar'), async (req,res) => {
+app.post(`/reposicion/${ruta}`, requerirAlgunModulo('anotar'), async (req,res) => {
   const nombre=String(req.body?.nombre||'').trim().replace(/\s+/g,' ');
   const cantidad=Number(req.body?.cantidad);
   if(!nombre || nombre.length>180 || !Number.isInteger(cantidad) || cantidad<1 || cantidad>99999) return res.status(400).json({ok:false,mensaje:'Ingresá producto y cantidad válidos'});
   try {res.json({ok:true,registro:await faltantesCompartidos.agregar(nombre,cantidad,String(req.usuario?.usuario||''))});}
   catch(e){console.error('Faltantes POST:',e);res.status(500).json({ok:false,mensaje:'No se pudo agregar el faltante'});}
 });
-app.patch('/reposicion/faltantes/:id', requerirAlgunModulo('anotar'), async (req,res) => {
+app.patch(`/reposicion/${ruta}/:id`, requerirAlgunModulo('anotar'), async (req,res) => {
   const id=Number(req.params.id);
   const tieneEstado=typeof req.body?.conseguido==='boolean';
   const cantidad=Number(req.body?.cantidad);
@@ -7527,7 +7563,7 @@ app.patch('/reposicion/faltantes/:id', requerirAlgunModulo('anotar'), async (req
 });
 // Reiniciar únicamente los productos que el usuario vio al confirmar; no borrar
 // productos nuevos agregados simultáneamente desde otro dispositivo.
-app.delete('/reposicion/faltantes', requerirAlgunModulo('anotar'), async (req,res) => {
+app.delete(`/reposicion/${ruta}`, requerirAlgunModulo('anotar'), exigirPermisoRepo("reiniciar"), async (req,res) => {
   const ids = req.body?.ids;
   if (!Array.isArray(ids) || ids.length < 1 || ids.length > 5000 ||
       ids.some(id => !Number.isSafeInteger(id) || id < 1) ||
@@ -7537,12 +7573,13 @@ app.delete('/reposicion/faltantes', requerirAlgunModulo('anotar'), async (req,re
   try {res.json({ok:true,eliminados:await faltantesCompartidos.empezarNuevaLista(ids)});}
   catch(e){console.error('Faltantes reinicio DELETE:',e);res.status(500).json({ok:false,mensaje:'No se pudo empezar una nueva lista compartida'});}
 });
-app.delete('/reposicion/faltantes/:id', requerirAlgunModulo('anotar'), async (req,res) => {
+app.delete(`/reposicion/${ruta}/:id`, requerirAlgunModulo('anotar'), exigirPermisoRepo("eliminar"), async (req,res) => {
   const id=Number(req.params.id);
   if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({ok:false,mensaje:'Identificador inválido'});
   try {const registro=await faltantesCompartidos.eliminar(id);if(!registro)return res.status(404).json({ok:false,mensaje:'No encontrado'});res.json({ok:true});}
   catch(e){console.error('Faltantes DELETE:',e);res.status(500).json({ok:false,mensaje:'No se pudo eliminar el faltante'});}
 });
+}
 
 app.get("/reposicion", requerirAlgunModulo("anotar"), async (req, res) => {
   try {
@@ -7828,7 +7865,7 @@ app.patch("/reposicion", requerirAlgunModulo("anotar"), async (req, res) => {
   }
 });
 
-app.delete("/reposicion/:id", requerirAlgunModulo("anotar"), async (req, res) => {
+app.delete("/reposicion/:id", requerirAlgunModulo("anotar"), exigirPermisoRepo("eliminar"), async (req, res) => {
   try {
     const usuario = normalizarUsuario(req.usuario.usuario),
       numeroLista = normalizarNumeroLista(req.query.lista),
@@ -7862,7 +7899,7 @@ app.delete("/reposicion/:id", requerirAlgunModulo("anotar"), async (req, res) =>
   }
 });
 
-app.delete("/reposicion", requerirAlgunModulo("anotar"), async (req, res) => {
+app.delete("/reposicion", requerirAlgunModulo("anotar"), exigirPermisoRepo("reiniciar"), async (req, res) => {
   try {
     const usuario = normalizarUsuario(req.usuario.usuario),
       numeroLista = normalizarNumeroLista(req.query.lista || req.body?.lista);

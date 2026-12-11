@@ -34,7 +34,7 @@
       rel="stylesheet"
       href="design-tokens.css?v=1960-d21-cierre-etapa6-010926"
     />
-    <link rel="stylesheet" href="style.css?v=faltantes-ancho-igual-20261106" />
+    <link rel="stylesheet" href="style.css?v=repo-permisos-hero-20261211" />
     <link
       rel="stylesheet"
       href="design-components.css?v=1960-d21-cierre-etapa6-010926"
@@ -45,7 +45,7 @@
     />
     <link
       rel="stylesheet"
-      href="desktop-layout.css?v=faltantes-ancho-igual-20261106"
+      href="desktop-layout.css?v=repo-green-20261211"
     />
     <link
       rel="stylesheet"
@@ -63,10 +63,10 @@
       rel="stylesheet"
       href="liquidacion-horas.css?v=16-historial-autoria-021026"
     />
-    <link rel="stylesheet" href="compras-facturas.css?v=v38-editar-factura" />
+    <link rel="stylesheet" href="compras-facturas.css?v=v39-diseno-factura" />
     <link
       rel="stylesheet"
-      href="catalogo-admin-diseno.css?v=subrubro-sin-marco-interno-20261022"
+      href="catalogo-admin-diseno.css?v=20261209-mas-vendidos"
     />
     <link
       rel="stylesheet"
@@ -4927,12 +4927,17 @@
       <main id="pantallaAnotar" class="pantalla reposicion-screen">
         <div class="repo-pro-shell">
           <header class="repo-pro-header mobile-page-title-block">
-            <div class="repo-pro-header-copy">
-              <span class="repo-pro-eyebrow">LISTA DE REPOSICIÓN</span>
-              <h1>Mi lista</h1>
+            <div class="repo-pro-header-title">
+              <span class="repo-pro-header-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-box"></use></svg></span>
+              <div class="repo-pro-header-copy">
+              <h1>Lista de Reposición</h1>
               <p>Gestioná productos para reposición y compras.</p>
+              </div>
             </div>
             <div class="repo-page-actions">
+              <button id="btnRepoPermisos" class="repo-edit-list-btn" type="button" hidden>
+                <svg class="app-icon" aria-hidden="true"><use href="#icon-shield"></use></svg><span>Permisos de lista</span>
+              </button>
               <button
                 id="btnRepoNuevaListaDesktop"
                 class="repo-edit-list-btn repo-new-list-desktop-btn"
@@ -5029,6 +5034,7 @@
                 >
                   Faltantes · Compartida
                 </button>
+                <button type="button" id="repoTabGreen" aria-pressed="false">Green · Compartida</button>
               </div>
               <section
                 id="repoFaltantesPanel"
@@ -5081,7 +5087,7 @@
                 </div>
                 <div class="repo-list-headline">
                   <div>
-                    <strong>Productos en Faltantes</strong>
+                    <strong id="repoCompartidaTitulo">Productos en Faltantes</strong>
                     <button
                       id="repoFaltantesNueva"
                       class="repo-inline-new-list-btn"
@@ -5113,7 +5119,7 @@
                 <div class="repo-faltantes-dialog">
                   <div class="repo-faltantes-dialog-head">
                     <div>
-                      <small>FALTANTES · COMPARTIDA</small>
+                      <small data-repo-compartida-nombre>FALTANTES · COMPARTIDA</small>
                       <h2 id="repoFaltantesModalTitulo">Escribir lista</h2>
                       <p>Escribí productos y cantidades, uno por línea.</p>
                     </div>
@@ -5752,7 +5758,7 @@
             ×
           </button>
           <header class="inventory-edit-modal-head">
-            <span class="inventory-edit-eyebrow">FALTANTES · COMPARTIDA</span>
+            <span class="inventory-edit-eyebrow" data-repo-compartida-nombre>FALTANTES · COMPARTIDA</span>
             <h2 id="repoFaltantesEditarTitulo">Editar producto</h2>
             <p>Actualizá la cantidad o eliminá el producto de la lista.</p>
           </header>
@@ -7265,16 +7271,16 @@
                   aria-labelledby="catalogFiltrosTitulo"
                 >
                   <header class="catalog-filter-popover-head">
-                    <div>
+                    <div class="catalog-filter-heading"><span class="catalog-filter-icon"><svg class="app-icon"><use href="#icon-filter"/></svg></span><div>
                       <strong id="catalogFiltrosTitulo">Filtros</strong
-                      ><span>Acotá los productos que querés ver.</span>
+                      ><span>Acotá los productos que querés ver.</span></div>
                     </div>
                     <button
                       id="catalogFiltrosLimpiar"
                       class="catalog-filter-clear"
                       type="button"
                     >
-                      Limpiar
+                      Limpiar filtros
                     </button>
                   </header>
                   <div class="catalog-filter-fields">
@@ -7342,73 +7348,32 @@
                       </select>
                     </label>
                   </div>
+                  <footer class="catalog-filter-footer"><button type="button" id="catalogFiltrosCancelar">Cancelar</button><button type="button" id="catalogFiltrosAplicar">✓ Aplicar filtros</button></footer>
                 </div>
               </div>
 
-              <label
-                class="catalog-stock-toggle"
-                title="Al importar Excel, publicar productos con stock positivo y ocultar los demás"
-              >
-                <input
-                  id="catalogAutoStock"
-                  type="checkbox"
-                  checked
-                  disabled
-                  aria-label="Publicación automática por stock"
-                />
-                <span>Auto stock</span>
-              </label>
-              <button
-                id="catalogBtnRecargar"
-                class="catalog-icon-btn"
-                type="button"
-                aria-label="Actualizar productos"
-                title="Actualizar productos"
-              >
-                <svg class="app-icon"><use href="#icon-refresh"></use></svg>
-              </button>
-              <button
-                id="catalogBtnQuitarImagenesMasivo"
-                class="catalog-btn catalog-btn-secondary"
-                type="button"
-                title="Quitar imágenes de todos los productos filtrados, en todas las páginas"
-              >
-                <svg class="app-icon"><use href="#icon-image"></use></svg
-                ><span>Quitar imágenes</span>
-              </button>
-              <button
-                id="catalogBtnOcultarMasivo"
-                class="catalog-btn catalog-btn-secondary"
-                type="button"
-                title="Ocultar todos los productos del alcance seleccionado"
-              >
-                <svg class="app-icon"><use href="#icon-eye-off"></use></svg
-                ><span>Ocultar</span>
-              </button>
-              <button
-                id="catalogBtnPublicarMasivo"
-                class="catalog-btn catalog-btn-success"
-                type="button"
-                title="Publicar todos los productos del alcance seleccionado"
-              >
-                <svg class="app-icon"><use href="#icon-eye"></use></svg
-                ><span>Publicar</span>
-              </button>
-              <input
-                id="catalogImportarImagenesArchivo"
-                type="file"
-                accept=".zip,application/zip,application/x-zip-compressed"
-                hidden
-              />
-              <button
-                id="catalogBtnImportarImagenes"
-                class="catalog-btn catalog-btn-primary"
-                type="button"
-                title="Importar imágenes por código de barras desde un ZIP"
-              >
-                <svg class="app-icon"><use href="#icon-box"></use></svg
-                ><span>Importar</span>
-              </button>
+              <button id="catalogAutoStock" class="catalog-stock-toggle" type="button" disabled>Carga automática</button>
+              <button id="catalogImportarVendidos" class="catalog-btn" type="button">Importar más vendidos</button>
+              <input id="catalogArchivoVendidos" type="file" accept=".xls,.xlsx" hidden>
+              <dialog id="catalogAutoDialog" class="catalog-auto-dialog" aria-labelledby="catalogAutoTitle">
+                <form id="catalogAutoForm">
+                  <header class="ca-head"><span class="ca-head-icon"><svg class="app-icon"><use href="#icon-settings"/></svg></span><div><h2 id="catalogAutoTitle">Carga automática</h2><p>Configuración de publicación del catálogo</p></div></header>
+                  <section class="ca-body">
+                    <label class="ca-switch-row ca-enable"><span><strong>Activar carga automática</strong><small>Sincronizá la visibilidad con el inventario.</small></span><input id="catalogAutoEnabled" type="checkbox" role="switch"></label>
+                    <div class="ca-panel"><h3><svg class="app-icon"><use href="#icon-box"/></svg> Condiciones de publicación</h3>
+                      <label class="ca-stock"><span><strong>Stock mayor a</strong><small>Publicar productos que superen este valor.</small></span><span class="ca-number"><input id="catalogAutoMin" type="number" min="0" step="any" required aria-label="Stock mayor a"><span>un.</span></span></label>
+                      <fieldset class="ca-images"><legend>Requisito de imagen</legend><div class="ca-options">
+                        <label><input type="radio" name="catalogAutoImage" value="all"><span><svg class="app-icon"><use href="#icon-box"/></svg><strong>Con o sin imagen</strong><small>Todos los productos elegibles</small></span></label>
+                        <label><input type="radio" name="catalogAutoImage" value="confirmed"><span><svg class="app-icon"><use href="#icon-check"/></svg><strong>Imagen confirmada</strong><small>Solo productos con imagen validada</small></span></label>
+                      </div></fieldset>
+                    </div>
+                    <label class="ca-switch-row ca-hide"><span><strong>Ocultar productos sin stock</strong><small>Stock igual o menor a 0.</small></span><input id="catalogAutoHide" type="checkbox" role="switch"></label>
+                    <div class="ca-note"><svg class="app-icon"><use href="#icon-settings"/></svg><p>Las reglas se aplican al guardar y en cada importación de inventario. La próxima importación puede reemplazar los cambios manuales de visibilidad.</p></div>
+                    <p id="catalogAutoError" role="alert"></p>
+                  </section>
+                  <footer><button type="button" id="catalogAutoCancel">Cancelar</button><button type="submit" id="catalogAutoSave"><svg class="app-icon"><use href="#icon-check"/></svg> Guardar configuración</button></footer>
+                </form>
+              </dialog>
               <button
                 id="catalogBtnVerPublicoMobile"
                 class="catalog-icon-btn catalog-mobile-public-btn"
@@ -7728,109 +7693,6 @@
               </div>
             </section>
           </div>
-        </div>
-      </div>
-
-      <div
-        id="catalogImportarImagenesModal"
-        class="modal-overlay catalog-modal-overlay oculto"
-        aria-hidden="true"
-      >
-        <div
-          class="modal-card catalog-bulk-image-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="catalogImportarImagenesTitulo"
-        >
-          <header class="catalog-modal-head">
-            <div class="catalog-modal-title-wrap">
-              <span class="catalog-modal-icon"
-                ><svg class="app-icon"><use href="#icon-box"></use></svg
-              ></span>
-              <div>
-                <span>CATÁLOGO</span>
-                <h2 id="catalogImportarImagenesTitulo">
-                  Importar imágenes masivamente
-                </h2>
-                <p>Las imágenes se asocian por código de barras.</p>
-              </div>
-            </div>
-            <button
-              id="catalogImportarImagenesCerrar"
-              class="modal-close"
-              type="button"
-              aria-label="Cerrar"
-            >
-              <svg class="app-icon"><use href="#icon-close"></use></svg>
-            </button>
-          </header>
-          <div class="catalog-bulk-image-body">
-            <div class="catalog-bulk-image-file">
-              <span class="catalog-bulk-image-file-icon"
-                ><svg class="app-icon"><use href="#icon-box"></use></svg
-              ></span>
-              <div>
-                <strong id="catalogImportarImagenesNombre"
-                  >Ningún archivo seleccionado</strong
-                ><small
-                  >ZIP con JPG, PNG o WEBP. El nombre de cada imagen debe ser el
-                  código del producto.</small
-                >
-              </div>
-              <button
-                id="catalogImportarImagenesCambiar"
-                class="catalog-btn catalog-btn-secondary"
-                type="button"
-              >
-                Cambiar archivo
-              </button>
-            </div>
-            <div class="catalog-bulk-image-help">
-              <strong>Formato esperado</strong>
-              <code>7794000006188.jpg</code>
-              <p>
-                Si el ZIP contiene una carpeta <b>listas/</b>, se importarán
-                solamente esas imágenes y se ignorará la carpeta
-                <b>revisar/</b>.
-              </p>
-            </div>
-            <label class="catalog-bulk-image-replace"
-              ><input
-                id="catalogImportarImagenesReemplazar"
-                type="checkbox"
-              /><span
-                ><strong>Reemplazar imágenes confirmadas existentes</strong
-                ><small
-                  >Dejalo desactivado para proteger las imágenes que ya fueron
-                  aprobadas.</small
-                ></span
-              ></label
-            >
-            <div
-              id="catalogImportarImagenesEstado"
-              class="catalog-bulk-image-status"
-              aria-live="polite"
-            ></div>
-            <div
-              id="catalogImportarImagenesResultado"
-              class="catalog-bulk-image-result oculto"
-            ></div>
-          </div>
-          <footer class="catalog-modal-actions">
-            <button
-              id="catalogImportarImagenesCancelar"
-              class="catalog-btn catalog-btn-secondary"
-              type="button"
-            >
-              Cancelar</button
-            ><button
-              id="catalogImportarImagenesConfirmar"
-              class="catalog-btn catalog-btn-primary"
-              type="button"
-            >
-              Importar imágenes
-            </button>
-          </footer>
         </div>
       </div>
 
@@ -8620,30 +8482,28 @@
                 <svg class="app-icon"><use href="#icon-list"></use></svg>Ver
                 historial de facturas
               </button>
+              <button id="comprasAbrirLote" class="compras-history-btn" type="button" aria-controls="comprasPanelLote" aria-expanded="false"><svg class="app-icon"><use href="#icon-upload"></use></svg>Importación masiva</button>
             </div>
           </header>
 
           <section
+            id="comprasPanelLote" hidden
             class="compras-lote-panel"
             aria-label="Importación masiva de facturas"
           >
             <div class="compras-lote-head">
-              <div>
-                <h2>Importación masiva</h2>
-                <p>
-                  Seleccioná varias facturas. El servidor las analiza y quedan
-                  pendientes hasta que confirmes cada una.
-                </p>
-              </div>
-              <label class="compras-lote-upload"
-                >+ Importar facturas<input
-                  id="comprasLoteArchivos"
-                  type="file"
-                  accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
-                  multiple
-                  hidden
-              /></label>
+              <span class="compras-lote-icon"><svg class="app-icon"><use href="#icon-upload"></use></svg></span>
+              <div class="compras-lote-heading"><h2>Importación masiva</h2><p>Importá varias facturas y revisá los datos antes de confirmar.</p></div>
+              <label class="compras-lote-upload"><svg class="app-icon"><use href="#icon-upload"></use></svg> Importar facturas<input id="comprasLoteArchivos" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple hidden /></label>
             </div>
+            <div class="compras-lote-kpis">
+              <div class="compras-lote-kpi blue"><span><svg class="app-icon" aria-hidden="true"><use href="#icon-clipboard"></use></svg>Pendientes</span><strong id="comprasLoteKpi0">—</strong></div>
+              <div class="compras-lote-kpi amber"><span><svg class="app-icon" aria-hidden="true"><use href="#icon-check"></use></svg>Para revisar</span><strong id="comprasLoteKpi1">—</strong></div>
+              <div class="compras-lote-kpi purple"><span><svg class="app-icon" aria-hidden="true"><use href="#icon-refresh"></use></svg>Procesando</span><strong id="comprasLoteKpi2">—</strong></div>
+              <div class="compras-lote-kpi red"><span><svg class="app-icon" aria-hidden="true"><use href="#icon-clock"></use></svg>Con error</span><strong id="comprasLoteKpi3">—</strong></div>
+            </div>
+            <button type="button" id="comprasLoteDrop" class="compras-lote-drop"><svg class="app-icon"><use href="#icon-upload"></use></svg><strong>Arrastrá tus facturas aquí o seleccioná archivos</strong><small>PDF, JPG, PNG · Hasta 14 MB por archivo</small></button>
+            <h3 class="compras-lote-queue-title">Cola de importación</h3>
             <div
               id="comprasLoteEstado"
               class="compras-lote-estado"
@@ -8774,9 +8634,8 @@
                   ></span>
                   <div><h2>Datos del comprobante</h2></div>
                 </header>
-                <div class="compras-form-grid">
-                  <label class="span-2"
-                    ><span>Proveedor <b>*</b></span>
+                <div class="compras-form-grid"><section class="compras-field-group supplier"><h3><svg class="app-icon"><use href="#icon-building"></use></svg>Datos del proveedor</h3><div class="compras-field-grid"><label
+                    ><span>Nombre comercial <b>*</b></span>
                     <div class="compras-inline">
                       <input
                         id="comprasProveedor"
@@ -8799,14 +8658,18 @@
                       </button>
                     </div></label
                   >
-                  <label
+<label
+                    ><span>Razón social / Apellido y Nombre</span
+                    ><input id="comprasRazonSocial" type="text"
+                  /></label>
+<label
                     ><span>CUIT / DNI</span
                     ><input
                       id="comprasCuit"
                       type="text"
                       placeholder="XX-XXXXXXXX-X"
                   /></label>
-                  <label
+<label
                     ><span>Condición Fiscal</span
                     ><select id="comprasCondicionFiscal">
                       <option>Responsable Inscripto</option>
@@ -8814,12 +8677,7 @@
                       <option>Exento</option>
                       <option>Consumidor Final</option>
                     </select></label
-                  >
-                  <label class="span-2"
-                    ><span>Razón social / Apellido y Nombre</span
-                    ><input id="comprasRazonSocial" type="text"
-                  /></label>
-                  <label
+                  ></div></section><section class="compras-field-group fiscal"><h3><svg class="app-icon"><use href="#icon-clipboard"></use></svg>Datos de facturación</h3><div class="compras-field-grid"><label
                     ><span>Comprobante <b>*</b></span
                     ><select id="comprasComprobante">
                       <option value="">Seleccionar</option>
@@ -8838,7 +8696,14 @@
                       <option>Remito</option>
                     </select></label
                   >
-                  <label
+<label
+                    ><span>Moneda</span
+                    ><select id="comprasMoneda">
+                      <option>Pesos</option>
+                      <option>Dólares</option>
+                    </select></label
+                  >
+<label
                     ><span>Punto de venta</span
                     ><input
                       id="comprasPuntoVenta"
@@ -8846,7 +8711,7 @@
                       inputmode="numeric"
                       placeholder="00000"
                   /></label>
-                  <label
+<label
                     ><span>Número</span
                     ><input
                       id="comprasNumero"
@@ -8854,11 +8719,11 @@
                       inputmode="numeric"
                       placeholder="00000000"
                   /></label>
-                  <label
+<label
                     ><span>Fecha <b>*</b></span
                     ><input id="comprasFecha" type="date"
                   /></label>
-                  <label
+<label
                     ><span>Vencimiento CAE (fiscal)</span
                     ><input
                       id="comprasVencimientoCae"
@@ -8866,14 +8731,7 @@
                       readonly
                       title="Fecha fiscal informada por el comprobante; no es vencimiento de pago"
                   /></label>
-                  <label
-                    ><span>Moneda</span
-                    ><select id="comprasMoneda">
-                      <option>Pesos</option>
-                      <option>Dólares</option>
-                    </select></label
-                  >
-                  <label
+<label
                     ><span>Condición de pago</span
                     ><select id="comprasCondicionPago">
                       <option value="">Sin especificar</option>
@@ -8884,7 +8742,7 @@
                       <option>Cheque</option>
                     </select></label
                   >
-                  <label
+<label
                     ><span>Clasificación / Rubro</span
                     ><select id="comprasRubro">
                       <option value="">Seleccionar</option>
@@ -8894,15 +8752,14 @@
                       <option>Mantenimiento</option>
                       <option>Otros</option>
                     </select></label
-                  >
-                </div>
+                  ></div></section></div>
               </article>
 
               <article class="compras-card compras-preview-card">
                 <header>
                   <svg class="app-icon"><use href="#icon-eye"></use></svg>
                   <h2>Vista de la factura</h2>
-                  <span class="compras-preview-zoom">100%</span>
+                  <button id="comprasPreviewFull" class="compras-preview-full" type="button" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
                 </header>
                 <div id="comprasPreview" class="compras-preview-empty">
                   <svg class="app-icon"><use href="#icon-clipboard"></use></svg
@@ -8913,8 +8770,8 @@
                     <svg class="app-icon">
                       <use href="#icon-refresh"></use>
                     </svg></button
-                  ><button id="comprasZoomOut" type="button">−</button
-                  ><button id="comprasZoomIn" type="button">+</button
+                  ><button id="comprasZoomOut" type="button" aria-label="Alejar">−</button><span class="compras-preview-zoom" aria-live="polite">100%</span>
+                  ><button id="comprasZoomIn" type="button" aria-label="Acercar">+</button><button id="comprasPreviewDownload" type="button" title="Descargar archivo" aria-label="Descargar archivo" disabled><svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></button>
                   ><button
                     id="comprasQuitarArchivo"
                     class="danger"
@@ -8957,7 +8814,7 @@
                     value="$ 0,00"
                 /></label>
                 <label
-                  ><i class="compras-total-icon tone-blue">%</i><span>21 %</span
+                  ><i class="compras-total-icon tone-blue">%</i><span>IVA 21 %</span
                   ><input
                     id="comprasNeto21"
                     class="compras-importe"
@@ -8968,7 +8825,7 @@
                 /></label>
                 <label
                   ><i class="compras-total-icon tone-blue">%</i
-                  ><span>10,5 %</span
+                  ><span>IVA 10,5 %</span
                   ><input
                     id="comprasNeto105"
                     class="compras-importe"
@@ -9030,7 +8887,7 @@
                     value="$ 0,00"
                 /></label>
                 <label class="compras-total-highlight"
-                  ><span>TOTAL</span
+                  ><i class="compras-total-symbol" aria-hidden="true"><svg class="app-icon"><use href="#icon-clipboard"></use></svg></i><span>TOTAL DEL COMPROBANTE</span
                   ><input
                     id="comprasTotal"
                     class="compras-importe compras-total-input"
@@ -9047,7 +8904,7 @@
               class="compras-card compras-observaciones compras-observaciones-wide"
             >
               <header>
-                <span class="compras-section-icon">▤</span>
+                <span class="compras-section-icon"><svg class="app-icon"><use href="#icon-clipboard"></use></svg></span>
                 <h2>Observaciones</h2>
               </header>
               <div class="compras-observaciones-row">
@@ -9090,6 +8947,7 @@
                         <th>Comprobante</th>
                         <th>Número</th>
                         <th>Total</th>
+                        <th>Estado</th>
                         <th>Acciones</th>
                       </tr>
                     </thead>
@@ -9198,125 +9056,6 @@
             id="comprasProveedoresVista"
             class="compras-history-view compras-providers-view compras-modern-view oculto"
           >
-            <header class="compras-history-head">
-              <div class="compras-view-heading">
-                <span class="compras-view-icon">♙</span>
-                <div>
-                  <h2>Proveedores</h2>
-                  <p>
-                    Consultá los proveedores registrados a partir de las
-                    facturas y sus compras.
-                  </p>
-                </div>
-              </div>
-              <div class="compras-provider-header-actions">
-                <button id="comprasProvNuevo" type="button">
-                  + Nuevo proveedor
-                </button>
-              </div>
-            </header>
-            <div class="compras-history-kpis compras-modern-kpis">
-              <article class="tone-blue">
-                <span class="kpi-symbol">♙</span>
-                <div>
-                  <small>Proveedores registrados</small
-                  ><strong id="comprasProvCantidad">0</strong>
-                </div>
-              </article>
-              <article class="tone-green">
-                <span class="kpi-symbol">▤</span>
-                <div>
-                  <small>Facturas registradas</small
-                  ><strong id="comprasProvFacturas">0</strong>
-                </div>
-              </article>
-              <article class="tone-purple">
-                <span class="kpi-symbol">🛒</span>
-                <div>
-                  <small>Total de compras</small
-                  ><strong id="comprasProvTotal">$ 0,00</strong>
-                </div>
-              </article>
-              <article class="tone-amber">
-                <span class="kpi-symbol">▥</span>
-                <div>
-                  <small>Proveedor con más compras</small
-                  ><strong id="comprasProvTop">—</strong
-                  ><small id="comprasProvTopMonto">Sin registros</small>
-                </div>
-              </article>
-            </div>
-            <div class="compras-history-toolbar compras-modern-toolbar">
-              <input
-                id="comprasProvBuscar"
-                type="search"
-                placeholder="Buscar proveedor, razón social, CUIT o código..."
-              /><select id="comprasProvFiscal" aria-label="Condición fiscal">
-                <option value="">Todas las condiciones fiscales</option></select
-              ><select id="comprasProvOrden" aria-label="Ordenar proveedores">
-                <option value="nombre">Nombre (A-Z)</option>
-                <option value="compras">Mayor total de compras</option>
-                <option value="facturas">Mayor cantidad de facturas</option>
-                <option value="reciente">Última factura</option></select
-              ><button id="comprasProvLimpiar" type="button">
-                ⚲ Limpiar filtros
-              </button>
-            </div>
-            <div
-              class="compras-card compras-history-table compras-modern-table"
-            >
-              <div class="compras-table-scroll">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Código</th>
-                      <th>Proveedor</th>
-                      <th>CUIT / DNI</th>
-                      <th>Condición fiscal</th>
-                      <th>Facturas</th>
-                      <th>Última factura</th>
-                      <th>Total compras</th>
-                      <th>Acciones</th>
-                    </tr>
-                  </thead>
-                  <tbody id="comprasProvBody"></tbody>
-                </table>
-              </div>
-              <footer class="compras-table-footer">
-                <span id="comprasProvPaginacionInfo"></span>
-                <div id="comprasProvPaginas" class="compras-page-buttons"></div>
-              </footer>
-            </div>
-            <section
-              id="comprasProvDetalle"
-              class="compras-card compras-provider-detail oculto"
-              aria-live="polite"
-            >
-              <header class="compras-provider-detail-head">
-                <div>
-                  <h3 id="comprasProvDetalleNombre">Detalle del proveedor</h3>
-                  <p id="comprasProvDetalleInfo"></p>
-                </div>
-                <button id="comprasProvCerrarDetalle" type="button">
-                  Cerrar detalle
-                </button>
-              </header>
-              <div id="comprasProvDatosFicha"></div>
-              <div class="compras-table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Fecha</th>
-                      <th>Comprobante</th>
-                      <th>Número</th>
-                      <th>Rubro</th>
-                      <th>Total</th>
-                    </tr>
-                  </thead>
-                  <tbody id="comprasProvDetalleBody"></tbody>
-                </table>
-              </div>
-            </section>
           </section>
         </section>
 
@@ -11351,9 +11090,9 @@
     <script src="./horarios-config.js?v=1960-horarios-sector-historico-220926"></script>
     <script
       type="module"
-      src="./catalogo-admin.js?v=producto-subrubro-20261022"
+      src="./catalogo-admin.js?v=20261209-mas-vendidos"
     ></script>
-    <link rel="stylesheet" href="./proveedores.css?v=20261121-cuentas3-fix5" />
+    <link rel="stylesheet" href="./proveedores.css?v=20261126-directorio-final" />
     <link rel="stylesheet" href="./cronograma-pedidos.css?v=1" />
     <script
       src="./proveedores-sync.js?v=20261120-cuentas3-fix4"
@@ -11363,7 +11102,7 @@
       src="./cronograma-pedidos.js?v=20261104-sin-recargas-1"
       defer
     ></script>
-    <script src="./proveedores.js?v=20261120-cuentas3-fix4" defer></script>
+    <script src="./proveedores.js?v=20261126-directorio-final" defer></script>
     <script
       type="module"
       src="./admin.js?v=historial-ofertas-20261103"
@@ -11390,11 +11129,11 @@
     ></script>
     <script
       type="module"
-      src="./reposicion-faltantes.js?v=faltantes-diseno-unificado-20261106"
+      src="./reposicion-faltantes.js?v=repo-permisos-20261211"
     ></script>
     <script
       type="module"
-      src="./app.js?v=prioridad-checkbox-20261103-c"
+      src="./app.js?v=repo-permisos-20261211"
     ></script>
     <script type="module" src="./lotes.js?v=lotes-alertas-180926"></script>
     <script
@@ -11515,7 +11254,7 @@
     </div>
     <script
       type="module"
-      src="./compras-facturas.js?v=v39-lotes-persistentes"
+      src="./compras-facturas.js?v=etapa3-diseno"
     ></script>
     <script
       type="module"
@@ -11671,5 +11410,18 @@
         </form>
       </section>
     </div>
-  </body>
+  <dialog id="repoPermisosDialog" aria-labelledby="repoPermisosTitulo">
+  <header class="repo-permisos-hero">
+    <span class="repo-permisos-icon"><svg class="app-icon" aria-hidden="true"><use href="#icon-shield"></use></svg></span>
+    <div><h2 id="repoPermisosTitulo">Permisos de lista</h2>
+    <p>Configurá quién puede eliminar productos o empezar una nueva lista. Se aplica a las cuatro listas.</p></div>
+    <form method="dialog"><button type="submit" aria-label="Cerrar permisos">×</button></form>
+  </header>
+  <div class="repo-permisos-body">
+    <div id="repoPermisosEstado" role="status"></div>
+    <div id="repoPermisosUsuarios"></div>
+  </div>
+  <footer><button type="button" id="repoPermisosCerrar">Cerrar</button><button type="button" id="repoPermisosGuardar" disabled>Guardar permisos</button></footer>
+</dialog>
+</body>
 </html>

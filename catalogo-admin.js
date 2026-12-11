@@ -47,8 +47,6 @@ const estado = {
   pedidoAbierto: null,
   pedidoObservacionesSucias: false,
   pedidosBusquedaTimer: null,
-  archivoImportacionImagenes: null,
-  importandoImagenes: false,
 };
 
 const esc = (v = "") => String(v).replace(/[&<>'"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c]));
@@ -71,20 +69,6 @@ async function apiBlob(ruta) {
     throw new Error(data.mensaje || "No se pudo descargar la imagen");
   }
   return r.blob();
-}
-
-async function apiZip(ruta, archivo, { reemplazar = false } = {}) {
-  const r = await fetch(`${API_BASE_URL}${ruta}`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/zip",
-      "X-Reemplazar-Imagenes": reemplazar ? "1" : "0",
-    },
-    body: archivo,
-  });
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok || data.ok === false) throw new Error(data.mensaje || "No se pudo importar el archivo ZIP");
-  return data;
 }
 
 function liberarPreviewImagen() {
@@ -111,26 +95,54 @@ async function cargarEstado() {
   $("catalogMetricaRubros").textContent = numero(data.rubros);
 }
 
+async function importarMasVendidos(archivo) {
+  if (!archivo) return;
+  const boton = $("catalogImportarVendidos"); boton.disabled = true;
+  try {
+    if (!/\.xlsx?$/i.test(archivo.name)) throw new Error('Seleccioná un archivo XLS o XLSX.');
+    const XLSX = await asegurarXlsxCatalogo();
+    const libro = XLSX.read(await archivo.arrayBuffer(), {type:'array'});
+    const filas = XLSX.utils.sheet_to_json(libro.Sheets[libro.SheetNames[0]], {header:1});
+    const inicio = filas.findIndex(f => f.some(v => String(v).trim().toLowerCase() === 'artículo') && f.some(v => String(v).trim().toLowerCase() === 'cantidad'));
+    if (inicio < 0) throw new Error('No se encontró el encabezado Artículo / Cantidad.');
+    const cantidad = filas[inicio].findIndex(v => String(v).trim().toLowerCase() === 'cantidad');
+    const nombres = filas.slice(inicio+1).filter(f => typeof f[cantidad-1] === 'string' && typeof f[cantidad] === 'number' && f[cantidad]>0 && !/^total\b/i.test(f[cantidad-1])).slice(0,25).map(f=>f[cantidad-1].trim());
+    if (!nombres.length) throw new Error('El informe no contiene productos válidos.');
+    if (!confirm(`¿Reemplazar el ranking de más vendidos con ${nombres.length} productos del informe?`)) return;
+    const r = await api('/admin/catalogo/mas-vendidos',{method:'POST',body:JSON.stringify({nombres})});
+    mensaje(`${r.vinculados} productos vinculados.`, 'ok');
+    if (r.noEncontrados.length) alert('Sin coincidencia única: '+r.noEncontrados.join('\n'));
+  } catch(e) { mensaje(e.message); } finally { boton.disabled=false; $("catalogArchivoVendidos").value=''; }
+}
 async function cargarAutoStock() {
   const control = $("catalogAutoStock");
-  if (!control) return;
   const data = await api("/admin/catalogo/auto-stock");
-  control.checked = data.habilitado;
   control.disabled = false;
+  control.textContent = "Carga automática";
+  control.dataset.active = String(data.habilitado);
+  return data;
 }
-async function cambiarAutoStock() {
-  const control = $("catalogAutoStock");
-  if (!control) return;
-  const valorAnterior = !control.checked;
-  control.disabled = true;
+async function abrirCargaAutomatica() {
+  const data = await cargarAutoStock();
+  $("catalogAutoEnabled").checked = data.habilitado;
+  $("catalogAutoMin").value = data.stockMinimo ?? 0;
+  $("catalogAutoForm").elements.namedItem("catalogAutoImage").value = data.requiereImagen ? "confirmed" : "all";
+  $("catalogAutoHide").checked = data.ocultarSinStock;
+  $("catalogAutoError").textContent = "";
+  $("catalogAutoDialog").showModal();
+}
+async function guardarCargaAutomatica(e) {
+  e.preventDefault();
+  const boton = $("catalogAutoSave");
+  boton.disabled = true;
+  $("catalogAutoCancel").disabled = true;
   try {
-    const data = await api("/admin/catalogo/auto-stock", {
-      method: "PUT", body: JSON.stringify({ habilitado: control.checked })
-    });
-    control.checked = data.habilitado;
-    mensaje(data.habilitado ? "Publicación automática por stock activada." : "Publicación automática por stock desactivada.", "ok");
-  } catch (error) { control.checked = valorAnterior; mensaje(error.message); }
-  finally { control.disabled = false; }
+    await api("/admin/catalogo/auto-stock", {method:"PUT",body:JSON.stringify({habilitado:$("catalogAutoEnabled").checked,stockMinimo:$("catalogAutoMin").valueAsNumber,requiereImagen:$("catalogAutoForm").elements.namedItem("catalogAutoImage").value === "confirmed",ocultarSinStock:$("catalogAutoHide").checked})});
+    $("catalogAutoDialog").close();
+    await Promise.all([cargarAutoStock(),cargarEstado(),cargarProductos()]);
+    mensaje("Configuración guardada.","ok");
+  } catch(error) { if ($("catalogAutoDialog").open) $("catalogAutoError").textContent = error.message; else mensaje(error.message); }
+  finally { boton.disabled = false; $("catalogAutoCancel").disabled = false; }
 }
 
 async function cargarRubros() {
@@ -138,7 +150,6 @@ async function cargarRubros() {
   estado.rubros = data.rubros || [];
   poblarSelectRubros();
   renderRubros();
-  actualizarBotonesPublicacionMasiva();
 }
 
 function poblarSelectRubros() {
@@ -180,15 +191,20 @@ async function actualizarSubrubrosFiltro() {
   actualizarUIFiltrosProductos();
 }
 
+const idsFiltrosProductos = ["catalogFiltroRubro", "catalogFiltroSubrubro", "catalogFiltroEstado", "catalogFiltroImagen", "catalogFiltroDestacado", "catalogFiltroOrdenStock"];
+let filtrosAplicados = null;
+function valorFiltroProducto(id) { return filtrosAplicados?.[id] ?? $(id)?.value ?? "todos"; }
+function leerFiltrosProductos() { return Object.fromEntries(idsFiltrosProductos.map(id => [id, $(id)?.value || "todos"])); }
+
 function parametrosProductos() {
   const p = new URLSearchParams({ pagina: String(estado.pagina), limite: String(estado.limite) });
   const q = $("catalogBuscarProductos")?.value.trim();
-  const rubro = $("catalogFiltroRubro")?.value || "todos";
-  const subrubro = $("catalogFiltroSubrubro")?.value || "todos";
-  const est = $("catalogFiltroEstado")?.value || "todos";
-  const imagen = $("catalogFiltroImagen")?.value || "todos";
-  const destacado = $("catalogFiltroDestacado")?.value || "todos";
-  const ordenStock = $("catalogFiltroOrdenStock")?.value || "todos";
+  const rubro = valorFiltroProducto("catalogFiltroRubro");
+  const subrubro = valorFiltroProducto("catalogFiltroSubrubro");
+  const est = valorFiltroProducto("catalogFiltroEstado");
+  const imagen = valorFiltroProducto("catalogFiltroImagen");
+  const destacado = valorFiltroProducto("catalogFiltroDestacado");
+  const ordenStock = valorFiltroProducto("catalogFiltroOrdenStock");
   if (q) p.set("q", q);
   if (rubro !== "todos") p.set("rubro", rubro);
   if (subrubro !== "todos") p.set("subrubro", subrubro);
@@ -201,7 +217,7 @@ function parametrosProductos() {
 
 function cantidadFiltrosProductosActivos() {
   return ["catalogFiltroRubro", "catalogFiltroSubrubro", "catalogFiltroEstado", "catalogFiltroImagen", "catalogFiltroDestacado", "catalogFiltroOrdenStock"]
-    .reduce((total, id) => total + (($(id)?.value || "todos") !== "todos" ? 1 : 0), 0);
+    .reduce((total, id) => total + (valorFiltroProducto(id) !== "todos" ? 1 : 0), 0);
 }
 
 function actualizarUIFiltrosProductos() {
@@ -209,40 +225,69 @@ function actualizarUIFiltrosProductos() {
   const boton = $("catalogBtnFiltros");
   const badge = $("catalogFiltrosBadge");
   if (boton) boton.classList.toggle("has-active", cantidad > 0);
-  actualizarBotonesPublicacionMasiva();
   if (badge) {
     badge.textContent = String(cantidad);
     badge.classList.toggle("oculto", cantidad === 0);
   }
 }
 
+function posicionarFiltrosProductos() {
+  const menu = $("catalogFiltrosMenu");
+  const boton = $("catalogBtnFiltros");
+  if (!menu || !boton || menu.classList.contains("oculto")) return;
+  const rect = boton.getBoundingClientRect();
+  if (!rect.width || rect.bottom <= 0 || rect.top >= window.innerHeight) {
+    cerrarFiltrosProductos();
+    return;
+  }
+  const margen = 12;
+  const separacion = 8;
+  menu.style.maxHeight = "none";
+  const altoNatural = Math.ceil(menu.getBoundingClientRect().height);
+  const abajo = rect.bottom + separacion;
+  const arriba = rect.top - separacion - altoNatural;
+  const limite = window.innerHeight - margen - altoNatural;
+  const top = abajo <= limite ? abajo : arriba >= margen ? arriba : Math.max(margen, limite);
+  menu.style.left = `${Math.max(margen, Math.min(rect.right - menu.offsetWidth, window.innerWidth - menu.offsetWidth - margen))}px`;
+  menu.style.top = `${top}px`;
+}
+
 function cerrarFiltrosProductos() {
   const menu = $("catalogFiltrosMenu");
   const boton = $("catalogBtnFiltros");
-  if (!menu || !boton) return;
+  if (!menu || !boton || menu.classList.contains("oculto")) return;
+  window.AppSelect?.closeAll?.();
   menu.classList.add("oculto");
   boton.setAttribute("aria-expanded", "false");
 }
 
-function alternarFiltrosProductos() {
+async function alternarFiltrosProductos() {
   const menu = $("catalogFiltrosMenu");
   const boton = $("catalogBtnFiltros");
   if (!menu || !boton) return;
-  const abrir = menu.classList.contains("oculto");
-  window.AppSelect?.closeAll?.();
-  menu.classList.toggle("oculto", !abrir);
-  boton.setAttribute("aria-expanded", abrir ? "true" : "false");
+  if (!menu.classList.contains("oculto")) { cerrarFiltrosProductos(); return; }
+  filtrosAplicados ??= leerFiltrosProductos();
+  for (const id of idsFiltrosProductos) {
+    if (id === "catalogFiltroSubrubro") continue;
+    const campo = $(id); if (campo) { campo.value = filtrosAplicados[id]; window.AppSelect?.refresh?.(campo); }
+  }
+  await actualizarSubrubrosFiltro();
+  const sub = $("catalogFiltroSubrubro");
+  if (sub) { sub.value = filtrosAplicados.catalogFiltroSubrubro; window.AppSelect?.refresh?.(sub); }
+  menu.classList.remove("oculto");
+  boton.setAttribute("aria-expanded", "true");
+  posicionarFiltrosProductos();
 }
 
 async function limpiarFiltrosProductos() {
-  ["catalogFiltroRubro", "catalogFiltroSubrubro", "catalogFiltroEstado", "catalogFiltroImagen", "catalogFiltroDestacado", "catalogFiltroOrdenStock"].forEach((id) => {
-    const select = $(id);
-    if (!select) return;
-    select.value = "todos";
-    window.AppSelect?.refresh?.(select);
-  });
+  for (const id of idsFiltrosProductos) { const campo = $(id); if (campo) { campo.value = "todos"; window.AppSelect?.refresh?.(campo); } }
   await actualizarSubrubrosFiltro();
+}
+
+async function aplicarFiltrosProductos() {
+  filtrosAplicados = leerFiltrosProductos();
   actualizarUIFiltrosProductos();
+  cerrarFiltrosProductos();
   await cargarProductos({ conservarPagina: false });
 }
 
@@ -337,7 +382,6 @@ async function cargarProductos({ conservarPagina = true } = {}) {
     return;
   }
   estado.cargando = true;
-  actualizarBotonesPublicacionMasiva();
   const body = $("catalogProductosBody");
   if (body) body.innerHTML = '<tr><td colspan="6"><div class="catalog-loading">Cargando productos…</div></td></tr>';
   try {
@@ -346,7 +390,7 @@ async function cargarProductos({ conservarPagina = true } = {}) {
     const terminos = busqueda.split(/\s+/).filter(Boolean);
     if (terminos.length > 1) {
       const encontrados = await buscarProductosPorTerminos(parametros, terminos);
-      const ordenStock = $("catalogFiltroOrdenStock")?.value;
+      const ordenStock = valorFiltroProducto("catalogFiltroOrdenStock");
       if (ordenStock === "mayor" || ordenStock === "menor") {
         const sentido = ordenStock === "mayor" ? -1 : 1;
         encontrados.sort((a, b) => sentido * ((Number(a.stock) || 0) - (Number(b.stock) || 0)) || String(a.nombre || "").localeCompare(String(b.nombre || ""), "es"));
@@ -1010,116 +1054,6 @@ async function quitarImagenActual() {
   } catch (e) { mensaje(e.message); }
 }
 
-function alcancePublicacionMasiva() {
-  const filtros = parametrosProductos();
-  const rubro = filtros.get("rubro") || "todos";
-  const activos = ["q", "rubro", "subrubro", "estado", "imagen", "destacado"].some((clave) => filtros.has(clave));
-  const nombreRubro = rubro === "sin-rubro" ? "productos sin rubro" : estado.rubros.find((r) => String(r.id) === rubro)?.nombre;
-  return { filtros, activos, sinRubro: rubro === "sin-rubro", nombre: activos ? (nombreRubro ? `los productos filtrados (${nombreRubro})` : "los productos que coinciden con los filtros") : "todo el catálogo" };
-}
-
-function actualizarBotonesPublicacionMasiva() {
-  const alcance = alcancePublicacionMasiva();
-  const publicar = $("catalogBtnPublicarMasivo");
-  const ocultar = $("catalogBtnOcultarMasivo");
-  const quitarImagenes = $("catalogBtnQuitarImagenesMasivo");
-  if (quitarImagenes) {
-    quitarImagenes.disabled = !alcance.activos;
-    quitarImagenes.title = `Quitar imágenes de ${alcance.nombre} (todas las páginas)`;
-  }
-  if (publicar) {
-    publicar.disabled = !alcance.activos || alcance.sinRubro;
-    publicar.title = alcance.sinRubro ? "Asigná un rubro antes de publicar estos productos" : `Publicar ${alcance.nombre}`;
-    const span = publicar.querySelector("span");
-    if (span) span.textContent = "Publicar filtrados";
-  }
-  if (ocultar) {
-    ocultar.disabled = !alcance.activos;
-    ocultar.title = `Ocultar ${alcance.nombre}`;
-    const span = ocultar.querySelector("span");
-    if (span) span.textContent = "Ocultar filtrados";
-  }
-}
-
-async function quitarImagenesFiltradas() {
-  const alcance = alcancePublicacionMasiva();
-  if (!alcance.activos) return mensaje("Aplicá al menos un filtro antes de quitar imágenes masivamente.");
-  const boton = $("catalogBtnQuitarImagenesMasivo");
-  if (boton) boton.disabled = true;
-  try {
-    const filtros = alcance.filtros;
-    const body = {
-      q: filtros.get("q") || "", rubro: filtros.get("rubro") || "todos",
-      subrubro: filtros.get("subrubro") || "todos", estado: filtros.get("estado") || "todos",
-      imagen: filtros.get("imagen") || "todos", destacado: filtros.get("destacado") || "todos",
-    };
-    const conteo = await api("/admin/catalogo/productos/quitar-imagenes-masivo", {
-      method: "POST", body: JSON.stringify({ ...body, soloContar: true }),
-    });
-    if (!conteo.coincidencias) return mensaje("No hay productos que coincidan con los filtros.");
-    if (!conteo.conImagen) return mensaje("Ninguno de los productos filtrados tiene una imagen asignada.");
-    const confirmar = await window.AutoservicioDialog?.confirm?.({
-      title: "Quitar imágenes de productos filtrados",
-      message: `Se quitarán las imágenes de ${numero(conteo.conImagen)} productos (de ${numero(conteo.coincidencias)} filtrados), incluyendo todas las páginas. Los productos afectados quedarán ocultos. ¿Querés continuar?`,
-      confirmarTexto: "Quitar imágenes", cancelarTexto: "Cancelar", danger: true,
-    });
-    if (!confirmar) return;
-    const data = await api("/admin/catalogo/productos/quitar-imagenes-masivo", {
-      method: "POST", body: JSON.stringify(body),
-    });
-    await Promise.all([cargarEstado(), cargarProductos({ conservarPagina: false })]);
-    mensaje(`Se quitaron imágenes de ${numero(data.actualizados)} productos. Los afectados quedaron ocultos.`, "ok");
-  } catch (e) { mensaje(e.message); }
-  finally { actualizarBotonesPublicacionMasiva(); }
-}
-
-async function cambiarVisibilidadMasiva(visible) {
-  const alcance = alcancePublicacionMasiva();
-  if (!alcance.activos) {
-    mensaje("Seleccioná al menos un filtro o escribí una búsqueda antes de modificar productos en forma masiva.");
-    return;
-  }
-  if (visible && alcance.sinRubro) {
-    mensaje("Los productos sin rubro no se pueden publicar. Asignales un rubro primero.");
-    return;
-  }
-  const publicar = $("catalogBtnPublicarMasivo");
-  const ocultar = $("catalogBtnOcultarMasivo");
-  if (publicar) publicar.disabled = true;
-  if (ocultar) ocultar.disabled = true;
-  try {
-    // Consultar el total real en el servidor, no solamente la página visible.
-    const conteoParams = new URLSearchParams(alcance.filtros);
-    conteoParams.set("pagina", "1");
-    conteoParams.set("limite", "10");
-    const conteo = await api(`/admin/catalogo/productos?${conteoParams}`);
-    const total = Number(conteo.total) || 0;
-    if (!total) return mensaje("No hay productos que coincidan con los filtros seleccionados.");
-    const accion = visible ? "publicar" : "ocultar";
-    const confirmar = await window.AutoservicioDialog?.confirm?.({
-      title: visible ? "Publicar productos" : "Ocultar productos",
-      message: `¿Querés ${accion} ${numero(total)} productos de ${alcance.nombre}? Se incluyen todas las páginas del resultado. Los productos sin rubro no pueden publicarse.`,
-      confirmarTexto: visible ? "Publicar" : "Ocultar",
-      cancelarTexto: "Cancelar",
-      danger: !visible,
-    });
-    if (!confirmar) return;
-    const filtros = alcance.filtros;
-    const data = await api("/admin/catalogo/productos/visibilidad-masiva", {
-      method: "POST",
-      body: JSON.stringify({ visible, q: filtros.get("q") || "", rubro: filtros.get("rubro") || "todos", estado: filtros.get("estado") || "todos", imagen: filtros.get("imagen") || "todos" }),
-    });
-    await Promise.all([cargarEstado(), cargarRubros(), cargarProductos({ conservarPagina: false })]);
-    const omitidos = Number(data.omitidosSinRubro) || 0;
-    const detalle = omitidos ? ` Se omitieron ${numero(omitidos)} productos sin rubro.` : "";
-    mensaje(`${numero(data.actualizados)} productos ${visible ? "publicados" : "ocultados"}.${detalle}`, "ok");
-  } catch (e) {
-    mensaje(e.message);
-  } finally {
-    actualizarBotonesPublicacionMasiva();
-  }
-}
-
 async function actualizarSubrubrosProducto(seleccion = "") {
   const rubroId = $("catalogProductoRubro")?.value;
   const campo = $("catalogProductoSubrubro");
@@ -1335,75 +1269,6 @@ async function eliminarRubro() {
   } catch (e) { mensaje(e.message); }
 }
 
-function seleccionarZipImagenes(archivo) {
-  if (!archivo) return;
-  const nombre = String(archivo.name || "");
-  if (!/\.zip$/i.test(nombre)) {
-    mensaje("Seleccioná un archivo ZIP.");
-    return;
-  }
-  if (archivo.size > 120 * 1024 * 1024) {
-    mensaje("El ZIP supera el máximo de 120 MB.");
-    return;
-  }
-  estado.archivoImportacionImagenes = archivo;
-  const nombreEl = $("catalogImportarImagenesNombre");
-  if (nombreEl) nombreEl.textContent = `${nombre} · ${(archivo.size / (1024 * 1024)).toFixed(1)} MB`;
-  const status = $("catalogImportarImagenesEstado");
-  if (status) { status.textContent = "Listo para importar."; status.className = "catalog-bulk-image-status listo"; }
-  $("catalogImportarImagenesResultado")?.classList.add("oculto");
-  abrirModal("catalogImportarImagenesModal");
-}
-
-function renderResultadoImportacionImagenes(data) {
-  const cont = $("catalogImportarImagenesResultado");
-  if (!cont) return;
-  const r = data?.resumen || {};
-  const problemas = (data?.resultados || []).filter((item) => item.estado !== "importada" && item.estado !== "omitida").slice(0, 80);
-  cont.innerHTML = `
-    <div class="catalog-bulk-summary-grid">
-      <div><strong>${numero(r.detectadas)}</strong><span>Detectadas</span></div>
-      <div class="ok"><strong>${numero(r.importadas)}</strong><span>Importadas</span></div>
-      <div><strong>${numero(r.omitidasExistentes)}</strong><span>Ya existentes</span></div>
-      <div class="warn"><strong>${numero((r.productosNoEncontrados || 0) + (r.rechazadas || 0))}</strong><span>Para revisar</span></div>
-    </div>
-    ${r.usaCarpetaListas ? '<p class="catalog-bulk-note">Se detectó <b>listas/</b>: se importaron solamente las imágenes aprobadas de esa carpeta.</p>' : ""}
-    ${problemas.length ? `<div class="catalog-bulk-errors"><strong>Casos para revisar</strong>${problemas.map((item) => `<div><code>${esc(item.codigo)}</code><span>${esc(item.mensaje)}</span></div>`).join("")}</div>` : '<p class="catalog-bulk-note ok">Todas las imágenes detectadas quedaron asociadas o ya existían.</p>'}
-  `;
-  cont.classList.remove("oculto");
-}
-
-async function importarZipImagenes() {
-  const archivo = estado.archivoImportacionImagenes;
-  if (!archivo || estado.importandoImagenes) return;
-  const boton = $("catalogImportarImagenesConfirmar");
-  const status = $("catalogImportarImagenesEstado");
-  estado.importandoImagenes = true;
-  if (boton) boton.disabled = true;
-  if (status) { status.textContent = "Subiendo y asociando imágenes por código de barras…"; status.className = "catalog-bulk-image-status procesando"; }
-  try {
-    const data = await apiZip("/admin/catalogo/imagenes/importar-zip", archivo, { reemplazar: $("catalogImportarImagenesReemplazar")?.checked });
-    renderResultadoImportacionImagenes(data);
-    const r = data.resumen || {};
-    if (status) {
-      status.textContent = `Importación terminada: ${numero(r.importadas)} imagen(es) asociada(s).`;
-      status.className = "catalog-bulk-image-status ok";
-    }
-    await Promise.all([cargarEstado(), cargarProductos()]);
-    mensaje(`${numero(r.importadas)} imágenes importadas al catálogo.`, "ok");
-  } catch (e) {
-    if (status) { status.textContent = e.message; status.className = "catalog-bulk-image-status error"; }
-  } finally {
-    estado.importandoImagenes = false;
-    if (boton) boton.disabled = false;
-  }
-}
-
-function cerrarImportacionImagenes() {
-  if (estado.importandoImagenes) return;
-  cerrarModal("catalogImportarImagenesModal");
-}
-
 function abrirModal(id) { const m = $(id); if (!m) return; m.classList.remove("oculto"); m.setAttribute("aria-hidden", "false"); }
 function cerrarModal(id) { const m = $(id); if (!m) return; m.classList.add("oculto"); m.setAttribute("aria-hidden", "true"); }
 
@@ -1521,35 +1386,33 @@ function bind() {
   actualizarUIFiltrosProductos();
   actualizarSubrubrosFiltro().catch((e) => mensaje(e.message));
   document.querySelectorAll("[data-catalog-tab]").forEach((b) => b.addEventListener("click", () => cambiarTab(b.dataset.catalogTab)));
-  $("catalogBuscarProductos")?.addEventListener("input", () => { actualizarBotonesPublicacionMasiva(); clearTimeout(estado.busquedaTimer); estado.busquedaTimer = setTimeout(() => cargarProductos({ conservarPagina: false }).catch((e) => mensaje(e.message)), 260); });
-  $("catalogFiltroRubro")?.addEventListener("change", () => {
-    actualizarSubrubrosFiltro().catch((e) => mensaje(e.message));
-    actualizarUIFiltrosProductos();
-    cargarProductos({ conservarPagina: false }).catch((e) => mensaje(e.message));
+  $("catalogBuscarProductos")?.addEventListener("input", () => { clearTimeout(estado.busquedaTimer); estado.busquedaTimer = setTimeout(() => cargarProductos({ conservarPagina: false }).catch((e) => mensaje(e.message)), 260); });
+  $("catalogFiltroRubro")?.addEventListener("change", async () => {
+    const aplicar = $("catalogFiltrosAplicar");
+    if (aplicar) aplicar.disabled = true;
+    try { await actualizarSubrubrosFiltro(); } catch (e) { mensaje(e.message); }
+    finally { if (aplicar) aplicar.disabled = false; }
   });
-  $("catalogFiltroSubrubro")?.addEventListener("change", () => { actualizarUIFiltrosProductos(); cargarProductos({ conservarPagina: false }).catch((e) => mensaje(e.message)); });
-  $("catalogFiltroEstado")?.addEventListener("change", () => { actualizarUIFiltrosProductos(); cargarProductos({ conservarPagina: false }).catch((e) => mensaje(e.message)); });
-  $("catalogFiltroImagen")?.addEventListener("change", () => { actualizarUIFiltrosProductos(); cargarProductos({ conservarPagina: false }).catch((e) => mensaje(e.message)); });
-  $("catalogFiltroDestacado")?.addEventListener("change", () => { actualizarUIFiltrosProductos(); cargarProductos({ conservarPagina: false }).catch((e) => mensaje(e.message)); });
-  $("catalogFiltroOrdenStock")?.addEventListener("change", () => { actualizarUIFiltrosProductos(); cargarProductos({ conservarPagina: false }).catch((e) => mensaje(e.message)); });
-  $("catalogBtnFiltros")?.addEventListener("click", alternarFiltrosProductos);
+  $("catalogBtnFiltros")?.addEventListener("click", () => alternarFiltrosProductos().catch(e => mensaje(e.message)));
+  $("catalogFiltrosCancelar")?.addEventListener("click", cerrarFiltrosProductos);
+  $("catalogFiltrosAplicar")?.addEventListener("click", () => aplicarFiltrosProductos().catch(e => mensaje(e.message)));
+  window.addEventListener("resize", posicionarFiltrosProductos);
+  window.addEventListener("scroll", (e) => {
+    if (e.target instanceof Node && $("catalogFiltrosMenu")?.contains(e.target)) return;
+    posicionarFiltrosProductos();
+  }, { capture: true, passive: true });
   $("catalogFiltrosLimpiar")?.addEventListener("click", () => limpiarFiltrosProductos().catch((e) => mensaje(e.message)));
   document.addEventListener("click", (e) => {
     if (e.target.closest(".catalog-filter-popover-wrap, .app-select-custom__menu.is-portal")) return;
     cerrarFiltrosProductos();
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarFiltrosProductos(); });
-  $("catalogBtnPublicarMasivo")?.addEventListener("click", () => cambiarVisibilidadMasiva(true));
-  $("catalogBtnOcultarMasivo")?.addEventListener("click", () => cambiarVisibilidadMasiva(false));
-  $("catalogBtnQuitarImagenesMasivo")?.addEventListener("click", quitarImagenesFiltradas);
-  $("catalogBtnImportarImagenes")?.addEventListener("click", () => $("catalogImportarImagenesArchivo")?.click());
-  $("catalogImportarImagenesArchivo")?.addEventListener("change", (e) => seleccionarZipImagenes(e.target.files?.[0]));
-  $("catalogImportarImagenesCambiar")?.addEventListener("click", () => $("catalogImportarImagenesArchivo")?.click());
-  $("catalogImportarImagenesConfirmar")?.addEventListener("click", importarZipImagenes);
-  $("catalogImportarImagenesCerrar")?.addEventListener("click", cerrarImportacionImagenes);
-  $("catalogImportarImagenesCancelar")?.addEventListener("click", cerrarImportacionImagenes);
-  $("catalogAutoStock")?.addEventListener("change", cambiarAutoStock);
-  $("catalogBtnRecargar")?.addEventListener("click", () => Promise.all([cargarEstado(), cargarRubros(), cargarProductos()]).catch((e) => mensaje(e.message)));
+  $("catalogImportarVendidos")?.addEventListener("click", () => $("catalogArchivoVendidos").click());
+  $("catalogArchivoVendidos")?.addEventListener("change", e => importarMasVendidos(e.target.files[0]));
+  $("catalogAutoStock")?.addEventListener("click", () => abrirCargaAutomatica().catch(e => mensaje(e.message)));
+  $("catalogAutoForm")?.addEventListener("submit", guardarCargaAutomatica);
+  $("catalogAutoCancel")?.addEventListener("click", () => $("catalogAutoDialog").close());
+  $("catalogAutoDialog")?.addEventListener("cancel", e => { if ($("catalogAutoSave").disabled) e.preventDefault(); });
   $("catalogPedidosBuscar")?.addEventListener("input", () => {
     clearTimeout(estado.pedidosBusquedaTimer);
     estado.pedidosBusquedaTimer = setTimeout(() => cargarPedidos({ conservarPagina: false }).catch((e) => mensaje(e.message)), 260);
@@ -1614,7 +1477,6 @@ function desactivar() {
   cerrarModal("catalogProductoModal");
   cerrarModal("catalogRubroModal");
   cerrarModal("catalogPedidoModal");
-  cerrarModal("catalogImportarImagenesModal");
 }
 
 window.CatalogoAdminModule = { activar, desactivar, recargar: activar };

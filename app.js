@@ -70,7 +70,7 @@ import {
   prepararReposicion,
   resolverSalidaReposicion,
   reiniciarReposicion,
-} from "./reposicion.js?v=1960-d21-cierre-etapa6-010926";
+} from "./reposicion.js?v=repo-permisos-20261211";
 import { coincideBusqueda } from "./search.js?v=1960-d21-cierre-etapa6-010926";
 import { escapeHTML } from "./shared/dom-utils.js?v=1960-d21-cierre-etapa6-010926";
 

@@ -280,6 +280,7 @@ function respuestaJson(data, status = 200) {
 }
 function esOperacionOfflinePermitida(method, ruta) {
   if (!["POST", "PUT", "PATCH", "DELETE"].includes(method)) return false;
+  if (ruta.startsWith("/reposicion/permisos") || (method === "DELETE" && ruta.startsWith("/reposicion"))) return false;
   return (
     ruta.startsWith("/guardar") ||
     ruta.startsWith("/corregir") ||

@@ -144,7 +144,9 @@ async function asegurarEsquemaCatalogoPublico() {
       auto_stock BOOLEAN NOT NULL DEFAULT TRUE,
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )`);
+    await query(`ALTER TABLE catalog_import_settings ADD COLUMN IF NOT EXISTS best_seller_codes TEXT[] NOT NULL DEFAULT ARRAY[]::text[]`);
     await query(`INSERT INTO catalog_import_settings(id) VALUES(1) ON CONFLICT(id) DO NOTHING`);
+    await query(`ALTER TABLE catalog_import_settings ADD COLUMN IF NOT EXISTS stock_minimo NUMERIC NOT NULL DEFAULT 0, ADD COLUMN IF NOT EXISTS requiere_imagen BOOLEAN NOT NULL DEFAULT FALSE, ADD COLUMN IF NOT EXISTS ocultar_sin_stock BOOLEAN NOT NULL DEFAULT TRUE`);
 
     esquemaAsegurado = true;
   })();
@@ -282,6 +284,10 @@ async function listarProductosPublicosDb(opciones = {}) {
   }
 
   if (destacado) condiciones.push("s.featured=TRUE");
+  const masVendidos = opciones.masVendidos === true;
+  if (masVendidos) condiciones.push(`p.code = ANY((SELECT best_seller_codes FROM catalog_import_settings WHERE id=1)::text[])
+    AND p.stock > (SELECT stock_minimo FROM catalog_import_settings WHERE id=1)
+    AND (NOT (SELECT requiere_imagen FROM catalog_import_settings WHERE id=1) OR (s.image_status='confirmada' AND (s.image_data IS NOT NULL OR NULLIF(BTRIM(s.image_url),'') IS NOT NULL)))`);
 
   const where = condiciones.join(" AND ");
   const conteo = await query(
@@ -305,13 +311,14 @@ async function listarProductosPublicosDb(opciones = {}) {
      JOIN catalog_product_settings s ON s.code=p.code
      JOIN catalog_categories c ON c.category_id=s.category_id
      WHERE ${where}
-     ORDER BY s.featured DESC, c.name, p.article, p.code
+     ORDER BY ${masVendidos ? "array_position((SELECT best_seller_codes FROM catalog_import_settings WHERE id=1), p.code)" : "s.featured DESC, c.name, p.article, p.code"}
      LIMIT $${limiteParam} OFFSET $${offsetParam}`,
     parametros,
   );
 
   const total = Number(conteo.rows[0]?.total) || 0;
   return {
+    ...(masVendidos ? { origen: "ranking-importado" } : {}),
     pagina,
     limite,
     total,
@@ -543,58 +550,36 @@ async function listarProductosSinImagenDb(cliente = null) {
 
 async function obtenerAutoStockCatalogoDb(cliente = null) {
   if (!cliente) await asegurarEsquemaCatalogoPublico();
-  const resultado = await ejecutarConsultaCatalogo(cliente,
-    "SELECT auto_stock FROM catalog_import_settings WHERE id=1");
-  return resultado.rows[0]?.auto_stock !== false;
+  const {rows} = await ejecutarConsultaCatalogo(cliente, "SELECT * FROM catalog_import_settings WHERE id=1");
+  const r = rows[0] || {};
+  return { habilitado: r.auto_stock !== false, stockMinimo: Number(r.stock_minimo || 0), requiereImagen: r.requiere_imagen === true, ocultarSinStock: r.ocultar_sin_stock !== false };
 }
 
-async function guardarAutoStockCatalogoDb(habilitado) {
-  await asegurarEsquemaCatalogoPublico();
-  await query(`INSERT INTO catalog_import_settings(id, auto_stock, updated_at)
-    VALUES(1,$1,NOW()) ON CONFLICT(id) DO UPDATE
-    SET auto_stock=EXCLUDED.auto_stock, updated_at=NOW()`, [habilitado]);
-  return habilitado;
+async function guardarAutoStockCatalogoDb(config, cliente = null) {
+  if (!cliente) await asegurarEsquemaCatalogoPublico();
+  await ejecutarConsultaCatalogo(cliente, `UPDATE catalog_import_settings SET auto_stock=$1, stock_minimo=$2, requiere_imagen=$3, ocultar_sin_stock=$4, updated_at=NOW() WHERE id=1`, [config.habilitado, config.stockMinimo, config.requiereImagen, config.ocultarSinStock]);
+  return config;
 }
 
 async function sincronizarVisibilidadStockCatalogoDb(productos = [], cliente = null) {
-  if (!cliente) await asegurarEsquemaCatalogoPublico();
-
-  const filas = (productos || [])
-    .map((producto) => {
-      const code = textoLimitado(producto?.codigo, 160);
-      const stock = Number(producto?.stock);
-      if (!code) return null;
-      return { code, conStock: Number.isFinite(stock) && stock > 0 };
-    })
-    .filter(Boolean);
-
-  if (!filas.length) return { activos: 0, desactivados: 0 };
-
-  // Solo publicar productos con stock Y una imagen confirmada real.
-  // El estado de imagen se conserva entre importaciones.
+  const config = await obtenerAutoStockCatalogoDb(cliente);
+  if (!config.habilitado) return { omitido: true };
   const resultado = await ejecutarConsultaCatalogo(cliente, `
-    WITH entradas AS (
-      SELECT x.code, x.con_stock
-      FROM jsonb_to_recordset($1::jsonb) AS x(code TEXT, con_stock BOOLEAN)
+    WITH candidatos AS (
+      SELECT p.code, CASE
+        WHEN COALESCE(p.stock,0)<=0 THEN CASE WHEN $3 THEN FALSE ELSE COALESCE(s.visible,FALSE) END
+        WHEN p.stock>$1 AND s.category_id IS NOT NULL AND (NOT $2 OR (s.image_status='confirmada' AND (s.image_data IS NOT NULL OR NULLIF(BTRIM(s.image_url),'') IS NOT NULL))) THEN TRUE
+        ELSE FALSE END AS visible
+      FROM product_catalog p LEFT JOIN catalog_product_settings s ON s.code=p.code
     ), actualizados AS (
-      INSERT INTO catalog_product_settings(code, visible, updated_at)
-      SELECT e.code,
-        (e.con_stock AND COALESCE(s.image_status, 'sin_imagen')='confirmada'
-         AND (s.image_data IS NOT NULL OR NULLIF(BTRIM(s.image_url),'') IS NOT NULL)),
-        NOW()
-      FROM entradas e
-      JOIN product_catalog p ON p.code=e.code
-      LEFT JOIN catalog_product_settings s ON s.code=e.code
-      ON CONFLICT(code) DO UPDATE
-        SET visible=EXCLUDED.visible, updated_at=NOW()
+      INSERT INTO catalog_product_settings(code,visible,updated_at)
+      SELECT code,visible,NOW() FROM candidatos
+      ON CONFLICT(code) DO UPDATE SET visible=EXCLUDED.visible,updated_at=NOW()
+      WHERE catalog_product_settings.visible IS DISTINCT FROM EXCLUDED.visible
       RETURNING visible
-    )
-    SELECT COUNT(*) FILTER (WHERE visible)::int AS activos,
-           COUNT(*) FILTER (WHERE NOT visible)::int AS desactivados
-    FROM actualizados
-  `, [JSON.stringify(filas.map(({code,conStock}) => ({code,con_stock:conStock}))) ]);
-  return { activos: Number(resultado.rows[0]?.activos)||0,
-    desactivados: Number(resultado.rows[0]?.desactivados)||0 };
+    ) SELECT COUNT(*) FILTER (WHERE visible)::int AS activos, COUNT(*) FILTER (WHERE NOT visible)::int AS desactivados FROM actualizados
+  `,[config.stockMinimo,config.requiereImagen,config.ocultarSinStock]);
+  return resultado.rows[0];
 }
 // Idempotente: crea únicamente los subrubros aprobados y asocia los productos
 // sin subrubro. No pisa las selecciones manuales del administrador.
@@ -1366,7 +1351,20 @@ async function listarPendientesProcesoImagenesDb(limite = 10) {
   return r.rows.map((f) => ({ codigo: String(f.code || "") }));
 }
 
+async function importarMasVendidosDb(nombres, cliente) {
+  const normalizar = v => String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
+  const {rows} = await cliente.query('SELECT code, article FROM product_catalog');
+  const mapa = new Map();
+  for (const r of rows) { const k = normalizar(r.article); const lista = mapa.get(k) || []; lista.push(String(r.code)); mapa.set(k, lista); }
+  const codigos = [], noEncontrados = [];
+  for (const nombre of nombres) { const lista = mapa.get(normalizar(nombre)); if (lista?.length === 1) { if (!codigos.includes(lista[0])) codigos.push(lista[0]); } else noEncontrados.push(nombre); }
+  if (!codigos.length) throw new Error('No se encontraron coincidencias únicas. Se conserva el ranking anterior.');
+  await cliente.query('UPDATE catalog_import_settings SET best_seller_codes=$1, updated_at=NOW() WHERE id=1',[codigos]);
+  return { vinculados: codigos.length, noEncontrados };
+}
+
 module.exports = {
+  importarMasVendidosDb,
   obtenerRevisionCatalogoDb,
   consultarPreciosCarritoDb,
   UNIDADES_VENTA,

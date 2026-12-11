@@ -1,9 +1,8 @@
 import { API_BASE_URL } from "./config.js?v=1960-d21-cierre-etapa6-010926";
 const $ = (id) => document.getElementById(id);
 const STORAGE_KEY = "autoservicio_compras_facturas_v1";
-const FACTURA_IA_CACHE_KEY = "autoservicio_factura_ia_cache_v2"; // v2 invalida lecturas antiguas incompletas
+const FACTURA_IA_CACHE_KEY = "autoservicio_factura_ia_cache_v3"; // v2 invalida lecturas antiguas incompletas
 const FACTURA_IA_CACHE_MAX = 20;
-let items = [];
 let archivoActual = null;
 let previewUrl = "";
 let previewZoom = 1;
@@ -97,34 +96,6 @@ const hoy = () => {
 };
 const valor = (id) => $(id)?.value?.trim?.() ?? $(id)?.value ?? "";
 
-function itemVacio() { return { codigo: "", descripcion: "", cantidad: 1, precio: 0, iva: 0, subtotalDetectado: null }; }
-function calcularItem(it) {
-  if (it && it.subtotalDetectado !== null && it.subtotalDetectado !== undefined) return numero(it.subtotalDetectado);
-  return numero(it.cantidad) * numero(it.precio);
-}
-function invalidarImportesDetectados() { importesDetectados = null; alicuotasDetectadas = []; }
-function renderItems() {
-  const body = $("comprasItemsBody"); if (!body) return;
-  if (!items.length) items = [itemVacio()];
-  body.innerHTML = items.map((it, i) => `<tr data-i="${i}">
-    <td><input data-k="codigo" value="${String(it.codigo || "").replaceAll('"','&quot;')}" placeholder="Código"></td>
-    <td><input data-k="descripcion" value="${String(it.descripcion || "").replaceAll('"','&quot;')}" placeholder="Buscar producto..."></td>
-    <td><input data-k="cantidad" type="number" min="0" step="0.01" value="${numero(it.cantidad)}"></td>
-    <td><input data-k="precio" type="number" min="0" step="0.01" value="${numero(it.precio)}"></td>
-    <td><select data-k="iva"><option ${numero(it.iva)===21?'selected':''}>21</option><option ${numero(it.iva)===10.5?'selected':''}>10.5</option><option ${numero(it.iva)===27?'selected':''}>27</option><option ${numero(it.iva)===0?'selected':''}>0</option></select></td>
-    <td data-subtotal>${money(calcularItem(it))}</td>
-    <td><div class="compras-item-actions"><button class="del" data-del="${i}" type="button" aria-label="Eliminar"><svg class="app-icon"><use href="#icon-trash"></use></svg></button></div></td></tr>`).join("");
-  inicializarSelectores(body);
-  body.querySelectorAll("input,select").forEach((el) => el.addEventListener("input", () => {
-    const tr = el.closest("tr"), i = Number(tr.dataset.i), k = el.dataset.k;
-    items[i][k] = ["cantidad","precio","iva"].includes(k) ? numero(el.value) : el.value;
-    if (["cantidad","precio","iva"].includes(k)) items[i].subtotalDetectado = null;
-    invalidarImportesDetectados();
-    tr.querySelector("[data-subtotal]").textContent = money(calcularItem(items[i])); calcularTotales();
-  }));
-  body.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => { items.splice(Number(b.dataset.del),1); invalidarImportesDetectados(); renderItems(); }));
-  calcularTotales();
-}
 function valorImporte(id) { return numero($(id)?.value); }
 function ponerImporteAutomatico(id, valor, permitirVacio = false) {
   const el = $(id); if (!el || totalesManuales.has(id)) return;
@@ -138,25 +109,10 @@ function calcularTotales() {
     const el = $(id);
     if (el && !String(el.value || "").trim()) el.value = importeAR(0);
   });
-  const subtotalCalculado = items.reduce((s,it)=>s+calcularItem(it),0);
-  const basesPorIva = new Map();
-  items.forEach(it => { const tasa=numero(it.iva); basesPorIva.set(tasa,(basesPorIva.get(tasa)||0)+calcularItem(it)); });
-  const ivaCalculado = [...basesPorIva].reduce((s,[tasa,base])=>s+base*(tasa/100),0);
-  const alicuota = (tasa) => alicuotasDetectadas.find(a => Math.abs(numero(a?.tasa)-tasa)<0.01);
-
-  const subtotalAuto = importesDetectados?.subtotal ?? subtotalCalculado;
-  // Las tarjetas 21 % y 10,5 % muestran el MONTO DEL IVA de cada alícuota,
-  // no la base/neto gravado. Si no existe esa alícuota, se muestra $ 0,00.
-  const iva21Auto = alicuota(21)?.iva ?? ((basesPorIva.get(21) ?? 0) * 0.21);
-  const iva105Auto = alicuota(10.5)?.iva ?? ((basesPorIva.get(10.5) ?? 0) * 0.105);
-  const totalNetoAuto = importesDetectados?.neto ?? subtotalAuto;
-  const ivaPorAlicuotas = iva21Auto + iva105Auto;
-  const totalIvaAuto = importesDetectados?.iva ?? (ivaPorAlicuotas || ivaCalculado);
-
-  ponerImporteAutomatico("comprasSubtotal", subtotalAuto);
-  ponerImporteAutomatico("comprasNeto21", iva21Auto, true);
-  ponerImporteAutomatico("comprasNeto105", iva105Auto, true);
-  ponerImporteAutomatico("comprasTotalNeto", totalNetoAuto);
+  const alicuota = tasa => alicuotasDetectadas.find(a => Math.abs(numero(a.tasa)-tasa)<0.01);
+  ponerImporteAutomatico("comprasSubtotal", importesDetectados?.subtotal ?? 0);
+  for (const [id,tasa] of [["comprasNeto21",21],["comprasNeto105",10.5]]) ponerImporteAutomatico(id, alicuota(tasa)?.iva ?? 0);
+  ponerImporteAutomatico("comprasTotalNeto", importesDetectados?.neto ?? valorImporte("comprasSubtotal"));
 
   const subtotal = valorImporte("comprasSubtotal");
   const descuentos = valorImporte("comprasDescuentos");
@@ -169,13 +125,15 @@ function calcularTotales() {
   const totalNeto = valorImporte("comprasTotalNeto");
   // Las tarjetas de IVA son editables. El total debe tomar siempre los valores
   // que están actualmente en pantalla, también cuando se edita una factura.
-  const totalIva = neto21 + neto105;
+  const iva27 = numero(importesDetectados?.iva27 ?? alicuota(27)?.iva);
+  const ivaRestante = numero(importesDetectados?.ivaRestante);
+  const totalIva = neto21 + neto105 + iva27 + ivaRestante;
   const baseParaTotal = subtotal;
   const totalAuto = Math.max(0, baseParaTotal - descuentos + totalIva + iibb + percepcionIva + ganancias + otros);
   ponerImporteAutomatico("comprasTotal", importesDetectados?.total ?? totalAuto);
   const total = valorImporte("comprasTotal");
 
-  return { subtotal, neto21, neto105, totalNeto, iva21: totalIva, totalIva, descuentos, iibb, percepcionIva, suss: percepcionIva, ganancias, otros, total };
+  return { subtotal, neto21, neto105, totalNeto, iva21: neto21, iva27, ivaRestante, totalIva, descuentos, iibb, percepcionIva, suss: percepcionIva, ganancias, otros, otrosImpuestos: otros, total };
 }
 
 function archivoABase64(file) {
@@ -283,13 +241,14 @@ async function actualizarBandejaFacturas(){
     const data=await apiCompras("/admin/compras/pendientes");
     colaPendientesActual=data.pendientes||[];
     const total=colaPendientesActual.length, listas=colaPendientesActual.filter(x=>x.estado==="listo").length, errores=colaPendientesActual.filter(x=>x.estado==="error").length, procesando=colaPendientesActual.filter(x=>["en_cola","procesando"].includes(x.estado)).length;
-    estado.textContent=`${total} pendiente(s) · ${listas} para revisar · ${procesando} procesándose · ${errores} con error`;
+    [total,listas,procesando,errores].forEach((n,i)=>{const el=$("comprasLoteKpi"+i);if(el)el.textContent=String(n);});
+    if(!cargaLoteEnCurso) estado.textContent="";
     lista.innerHTML = colaPendientesActual.length ? colaPendientesActual.map(x => {
       const id = escaparLote(x.id);
       const descripcion = x.estado === "listo" ? "Lista para revisar" : x.estado === "procesando" ? "Analizando…" : x.estado === "en_cola" ? "En cola" : "Error: " + escaparLote(x.error || "No se pudo leer");
       const revisar = x.estado === "listo" ? `<button type="button" data-lote-revisar="${id}">Revisar</button>` : "";
       const reintentar = x.estado === "error" ? `<button type="button" data-lote-reintentar="${id}">Reintentar</button>` : "";
-      return `<div class="compras-lote-fila${String(x.id)===String(facturaPendienteId)?" is-selected":""}"><div><strong>${escaparLote(x.nombre)}</strong><small>${escaparLote(x.factura?.proveedor || "")} ${escaparLote(x.factura?.numero || "")} · ${descripcion}</small></div><div class="compras-lote-acciones">${revisar}${reintentar}<button type="button" data-lote-quitar="${id}">Quitar</button></div></div>`;
+      return `<div class="compras-lote-fila${String(x.id)===String(facturaPendienteId)?" is-selected":""}"><div><strong>${escaparLote(x.nombre)}</strong><small>${escaparLote(x.factura?.proveedor || "")} ${escaparLote(x.factura?.numero || "")} · ${descripcion}${x.factura?.total != null ? " · "+escaparLote(money(x.factura.total)) : ""}</small></div><div class="compras-lote-acciones">${revisar}${reintentar}<button type="button" data-lote-quitar="${id}">Quitar</button></div></div>`;
     }).join("") : '<p class="compras-lote-vacio">Todavía no hay facturas pendientes.</p>';
   }catch(e){estado.textContent=`No se pudo consultar la bandeja: ${e.message}`;}
 }
@@ -374,30 +333,16 @@ function aplicarFacturaExtraida(f) {
   if ($("comprasSuss")) $("comprasSuss").value = importeAR(f.percepcion_iva ?? f.percepcionIva ?? f.suss);
   if ($("comprasGanancias")) $("comprasGanancias").value = importeAR(f.ganancias);
   if (f.observaciones) setValor("comprasObservaciones", f.observaciones);
-  const detectados = Array.isArray(f.items) ? f.items.filter(it => it && (it.descripcion || it.codigo || numero(it.subtotal) > 0)) : [];
-  if (detectados.length) {
-    items = detectados.map(it => ({
-      codigo: String(it.codigo || ""), descripcion: String(it.descripcion || ""),
-      cantidad: numero(it.cantidad) || 1, precio: numero(it.precio_unitario), iva: numero(it.iva),
-      subtotalDetectado: Number.isFinite(Number(it.subtotal)) ? numero(it.subtotal) : null
-    }));
-  }
-  const subtotalLineas = detectados.reduce((a,it)=>a+numero(it.subtotal),0);
+  const ivaDiscriminado = alicuotasDetectadas.filter(a => [21,10.5,27].includes(numero(a.tasa))).reduce((sum,a)=>sum+numero(a.iva),0);
+  const ivaOtrasTasas = alicuotasDetectadas.filter(a => ![21,10.5,27].includes(numero(a.tasa))).reduce((sum,a)=>sum+numero(a.iva),0);
   importesDetectados = {
-    // El subtotal sin impuestos es el neto impreso, no el total con IVA.
-    // Si el neto no se leyó pero sí el total y el IVA, se infiere solo la base.
-    subtotal: numero(f.neto_gravado || f.neto_gravado_21 || f.subtotal || (numero(f.total) > numero(f.iva_total || f.iva_21) ? numero(f.total) - numero(f.iva_total || f.iva_21) : 0) || subtotalLineas),
-    neto: numero(f.neto_gravado || f.neto_gravado_21 || f.subtotal || (numero(f.total) > numero(f.iva_total || f.iva_21) ? numero(f.total) - numero(f.iva_total || f.iva_21) : 0) || subtotalLineas),
-    iva: numero(f.iva_total || f.iva_21),
+    subtotal: numero(f.subtotal ?? f.neto_gravado),
+    neto: numero(f.neto_gravado),
+    ivaRestante: Math.max(ivaOtrasTasas, Math.round((numero(f.iva_total)-ivaDiscriminado)*100)/100,0),
     total: numero(f.total)
   };
-
-  // El módulo ya no muestra el detalle de ítems. Antes la actualización de los
-  // importes dependía de renderItems(), pero esa función sale inmediatamente
-  // cuando no existe comprasItemsBody. Actualizamos los totales directamente
-  // después de guardar los importes detectados para que siempre se reflejen.
   calcularTotales();
-  renderItems();
+
 }
 
 function setEstadoDropzoneFactura(estado, file = archivoActual) {
@@ -587,7 +532,7 @@ function setArchivo(file) {
   if (!/^(application\/pdf|image\/(jpeg|png))$/.test(file.type)) { void avisarCompras("Formato no permitido", "Usá PDF, JPG o PNG."); return; }
   archivoActual = file;
   if (previewUrl) URL.revokeObjectURL(previewUrl);
-  previewUrl = URL.createObjectURL(file); previewZoom=1;
+  previewUrl = URL.createObjectURL(file); previewZoom=1; actualizarControlesPreview();
   const preview=$("comprasPreview");
   if (file.type === "application/pdf") {
     renderizarPdf(file);
@@ -629,8 +574,15 @@ function aplicarZoomImagen(restablecerScroll=false){
   img.style.transform="none";
   if(restablecerScroll){preview.scrollTop=0;preview.scrollLeft=0;}
 }
+function actualizarControlesPreview(){
+  const zoom=document.querySelector("#comprasEditor .compras-preview-zoom");
+  if(zoom) zoom.textContent=`${Math.round(previewZoom*100)}%`;
+  const descarga=$("comprasPreviewDownload");
+  if(descarga) descarga.disabled=!previewUrl || !archivoActual;
+}
 function ajustarZoom(delta=0, reset=false){
   previewZoom=reset?1:Math.min(3,Math.max(.5,previewZoom+delta));
+  actualizarControlesPreview();
   const preview=$("comprasPreview");
   if (pdfPaginaActual && archivoActual?.type === "application/pdf") {
     dibujarPaginaPdf();
@@ -640,7 +592,7 @@ function ajustarZoom(delta=0, reset=false){
   if(img) aplicarZoomImagen(reset);
 }
 function limpiarArchivo(soloArchivo=false){
-  pdfRenderToken++; facturaAnalisisToken++; pdfDocumentoActual=null; pdfPaginaActual=null; archivoActual=null; if(previewUrl) URL.revokeObjectURL(previewUrl); previewUrl=""; previewZoom=1;
+  pdfRenderToken++; facturaAnalisisToken++; pdfDocumentoActual=null; pdfPaginaActual=null; archivoActual=null; if(previewUrl) URL.revokeObjectURL(previewUrl); previewUrl=""; previewZoom=1; actualizarControlesPreview();
   const p=$("comprasPreview"); if(p){p.className="compras-preview-empty";p.style.height="";p.closest(".compras-preview-card")?.classList.remove("has-document");p.innerHTML='<svg class="app-icon"><use href="#icon-clipboard"></use></svg><span>Importá una factura para verla aquí</span>';}
   $("comprasDropzone")?.classList.remove("is-loaded", "is-uploading", "is-uploaded", "is-upload-error");
   if($("comprasArchivoNombre")) $("comprasArchivoNombre").textContent="";
@@ -667,9 +619,9 @@ function resetForm(limpiarArchivoTambien=true, conservarModoEdicion=false){
   const defaults={comprasCondicionFiscal:"Responsable Inscripto",comprasComprobante:"",comprasCondicionPago:"",comprasMoneda:"Pesos",comprasRubro:""};
   Object.entries(defaults).forEach(([id,v])=>{if($(id)){ $(id).value=v; sincronizarSelector($(id)); }});
   if($("comprasFecha"))$("comprasFecha").value=hoy(); ["comprasSubtotal","comprasDescuentos","comprasNeto21","comprasNeto105","comprasIibb","comprasSuss","comprasGanancias","comprasOtrosImpuestos","comprasTotalNeto","comprasTotal"].forEach(id=>{if($(id))$(id).value="";});
-  items=[itemVacio()]; adjuntos=[]; if(limpiarArchivoTambien) limpiarArchivo(true); renderItems(); renderAdjuntos(); calcularTotales();
+  adjuntos=[]; if(limpiarArchivoTambien) limpiarArchivo(true); renderAdjuntos(); calcularTotales();
 }
-function construirRegistro(base={}){ const t=calcularTotales(); return { ...base, id: base.id || crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`, creadoEn:base.creadoEn || new Date().toISOString(), proveedor:valor("comprasProveedor"), cuit:valor("comprasCuit"), razonSocial:valor("comprasRazonSocial"), condicionFiscal:valor("comprasCondicionFiscal"), comprobante:valor("comprasComprobante"), puntoVenta:valor("comprasPuntoVenta"), numero:valor("comprasNumero"), fecha:valor("comprasFecha"), condicionPago:valor("comprasCondicionPago"), moneda:valor("comprasMoneda"), rubro:valor("comprasRubro"), vencimientoCae:valor("comprasVencimientoCae"), observaciones:valor("comprasObservaciones"), items:items.map(x=>({...x})), ...t, archivo: archivoActual ? {nombre:archivoActual.name,tipo:archivoActual.type,tamano:archivoActual.size} : null, adjuntos:adjuntos.map(f=>({nombre:f.name,tipo:f.type,tamano:f.size})) }; }
+function construirRegistro(base={}){ const t=calcularTotales(); return { ...base, id: base.id || crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`, creadoEn:base.creadoEn || new Date().toISOString(), proveedor:valor("comprasProveedor"), cuit:valor("comprasCuit"), razonSocial:valor("comprasRazonSocial"), condicionFiscal:valor("comprasCondicionFiscal"), comprobante:valor("comprasComprobante"), puntoVenta:valor("comprasPuntoVenta"), numero:valor("comprasNumero"), fecha:valor("comprasFecha"), condicionPago:valor("comprasCondicionPago"), moneda:valor("comprasMoneda"), rubro:valor("comprasRubro"), vencimientoCae:valor("comprasVencimientoCae"), observaciones:valor("comprasObservaciones"), alicuotasIva: alicuotasDetectadas.map(a=>({...a, iva: ({21:t.neto21,10.5:t.neto105,27:t.iva27})[a.tasa] ?? a.iva})), camposRevision: [...camposRevision], ...t, archivo: archivoActual ? {nombre:archivoActual.name,tipo:archivoActual.type,tamano:archivoActual.size} : null, adjuntos:adjuntos.map(f=>({nombre:f.name,tipo:f.type,tamano:f.size})) }; }
 // Identidad fiscal del comprobante: los formatos con guiones, espacios o ceros
 // iniciales no deben permitir registrar nuevamente la misma factura.
 function normalizarIdentificadorFiscal(valor) {
@@ -792,14 +744,12 @@ function actualizarResumen(){
   if($("adminComprasGastoMes"))$("adminComprasGastoMes").textContent=money(gasto);
   if($("comprasKpiFacturas"))$("comprasKpiFacturas").textContent=delMes.length;
   if($("comprasKpiCompras"))$("comprasKpiCompras").textContent=money(gasto);
-  const proveedores=new Map();
-  lista.forEach(f=>{const k=(f.cuit||f.proveedor||"").trim();if(!k)return;const a=proveedores.get(k)||{nombre:f.proveedor||f.razonSocial||"—",cuit:f.cuit||"—",cantidad:0,total:0};a.cantidad++;a.total+=numero(f.total);proveedores.set(k,a);});
-  if($("comprasKpiProveedores"))$("comprasKpiProveedores").textContent=proveedores.size;
+  if($("comprasKpiProveedores"))$("comprasKpiProveedores").textContent=proveedoresGuardados().length;
   const ultima=lista.slice().sort((a,b)=>String(b.fecha||b.creadoEn||"").localeCompare(String(a.fecha||a.creadoEn||"")))[0];
   if($("comprasKpiUltima"))$("comprasKpiUltima").textContent=ultima?.fecha?ultima.fecha.split("-").reverse().join("/"):"—";
   if($("comprasKpiUltimaMeta"))$("comprasKpiUltimaMeta").textContent=ultima?ultima.proveedor||"último comprobante":"sin registros";
   const hoyCargadas=lista.filter(f=>fechaCargaLocal(f)===hoy()).sort((a,b)=>String(b.creadoEn).localeCompare(String(a.creadoEn)));
-  const ub=$("comprasUltimasBody"); if(ub) ub.innerHTML=hoyCargadas.map(f=>`<tr><td>${f.fecha?f.fecha.split("-").reverse().join("/"):"—"}</td><td>${f.proveedor||"—"}</td><td>${f.comprobante||"—"}</td><td>${f.numero||"—"}</td><td><strong>${money(f.total)}</strong></td><td><div class="compras-mini-actions"><button class="compras-mini-action" type="button" data-mini-view="${f.id}" aria-label="Ver factura"><svg class="app-icon"><use href="#icon-eye"></use></svg></button><button class="compras-mini-action pink" type="button" data-mini-copy="${f.id}" aria-label="Duplicar factura"><svg class="app-icon"><use href="#icon-copy"></use></svg></button></div></td></tr>`).join("")||'<tr><td colspan="6" class="compras-mini-empty">Todavía no se cargaron facturas hoy.</td></tr>';
+  const ub=$("comprasUltimasBody"); if(ub) ub.innerHTML=hoyCargadas.map(f=>`<tr><td>${f.fecha?f.fecha.split("-").reverse().join("/"):"—"}</td><td>${f.proveedor||"—"}</td><td>${f.comprobante||"—"}</td><td>${f.numero||"—"}</td><td><strong>${money(f.total)}</strong></td><td><span class="compras-registered">Registrada</span></td><td><div class="compras-mini-actions"><button class="compras-mini-action" type="button" data-mini-view="${f.id}" aria-label="Ver factura"><svg class="app-icon"><use href="#icon-eye"></use></svg></button><button class="compras-mini-action pink" type="button" data-mini-copy="${f.id}" aria-label="Duplicar factura"><svg class="app-icon"><use href="#icon-copy"></use></svg></button></div></td></tr>`).join("")||'<tr><td colspan="7" class="compras-mini-empty">Todavía no se cargaron facturas hoy.</td></tr>';
 
 }
 let paginaHistorial=1,paginaProveedores=1;
@@ -821,11 +771,13 @@ function cargarFacturaParaEditar(id){
   facturaEditandoId=f.id;
   resetForm(true,true);
   facturaEditandoId=f.id;
-  const campos={comprasProveedor:f.proveedor,comprasCuit:f.cuit,comprasRazonSocial:f.razonSocial,comprasCondicionFiscal:f.condicionFiscal,comprasComprobante:f.comprobante,comprasPuntoVenta:f.puntoVenta,comprasNumero:f.numero,comprasFecha:f.fecha,comprasCondicionPago:f.condicionPago,comprasMoneda:f.moneda,comprasRubro:f.rubro,comprasVencimientoCae:f.vencimientoCae,comprasObservaciones:f.observaciones,comprasSubtotal:f.subtotal,comprasDescuentos:f.descuentos,comprasNeto21:f.neto21,comprasNeto105:f.neto105,comprasIibb:f.iibb,comprasSuss:f.suss,comprasGanancias:f.ganancias,comprasOtrosImpuestos:f.otrosImpuestos,comprasTotalNeto:f.totalNeto,comprasTotal:f.total};
+  const campos={comprasProveedor:f.proveedor,comprasCuit:f.cuit,comprasRazonSocial:f.razonSocial,comprasCondicionFiscal:f.condicionFiscal,comprasComprobante:f.comprobante,comprasPuntoVenta:f.puntoVenta,comprasNumero:f.numero,comprasFecha:f.fecha,comprasCondicionPago:f.condicionPago,comprasMoneda:f.moneda,comprasRubro:f.rubro,comprasVencimientoCae:f.vencimientoCae,comprasObservaciones:f.observaciones,comprasSubtotal:f.subtotal,comprasDescuentos:f.descuentos,comprasNeto21:f.neto21,comprasNeto105:f.neto105,comprasIibb:f.iibb,comprasSuss:f.suss,comprasGanancias:f.ganancias,comprasOtrosImpuestos:f.otrosImpuestos??f.otros,comprasTotalNeto:f.totalNeto,comprasTotal:f.total};
   for(const [idCampo,dato] of Object.entries(campos)){const el=$(idCampo);if(!el)continue;el.value=dato??"";sincronizarSelector(el);}
-  items=Array.isArray(f.items)&&f.items.length?f.items.map(x=>({...x})):[itemVacio()];
-  renderItems();
+  alicuotasDetectadas=Array.isArray(f.alicuotasIva)?f.alicuotasIva:[];
+  importesDetectados={iva27:f.iva27,ivaRestante:f.ivaRestante ?? Math.max(0,numero(f.totalIva)-numero(f.neto21)-numero(f.neto105)-numero(f.iva27 ?? alicuotasDetectadas.find(a=>numero(a.tasa)===27)?.iva))};
+  camposRevision=Array.isArray(f.camposRevision)?f.camposRevision:[];
   ["comprasSubtotal","comprasDescuentos","comprasNeto21","comprasNeto105","comprasIibb","comprasSuss","comprasGanancias","comprasOtrosImpuestos","comprasTotalNeto","comprasTotal"].forEach(idCampo=>{if($(idCampo)&&campos[idCampo]!==undefined)$(idCampo).value=importeAR(campos[idCampo]);});
+  Object.keys(campos).filter(id=>$(id)?.classList.contains("compras-importe") || id==="comprasTotalNeto").forEach(id=>totalesManuales.add(id));
   const contador=document.querySelector("#adminTab-compras .compras-char-count");if(contador)contador.textContent=`${String(f.observaciones||"").length} / 500`;
   actualizarModoEdicion();
   mostrarVistaCompras("editor");
@@ -893,30 +845,15 @@ function agruparProveedores(){
  });
  return grupos.sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
 }
-function renderProveedores(){
-  const grupos=agruparProveedores(),q=(valor("comprasProvBuscar")||"").trim().toLocaleLowerCase("es"),fiscal=valor("comprasProvFiscal"),orden=valor("comprasProvOrden")||"nombre";
-  const selector=$("comprasProvFiscal"),actual=selector.value;
-  selector.innerHTML='<option value="">Todas las condiciones fiscales</option>'+[...new Set(grupos.map(p=>p.fiscal).filter(x=>x&&x!=="—"))].sort().map(x=>`<option value="${escaparHtml(x)}">${escaparHtml(x)}</option>`).join("");selector.value=actual;
-  const filtrados=grupos.filter(p=>(!fiscal||p.fiscal===fiscal)&&[p.nombre,p.razonSocial,p.cuit].join(" ").toLocaleLowerCase("es").includes(q));
-  filtrados.sort((a,b)=>orden==="compras"?b.total-a.total:orden==="facturas"?b.facturas.length-a.facturas.length:orden==="reciente"?b.ultima.localeCompare(a.ultima):a.nombre.localeCompare(b.nombre,"es"));
-  $("comprasProvCantidad").textContent=filtrados.length;$("comprasProvFacturas").textContent=filtrados.reduce((n,p)=>n+p.facturas.length,0);$("comprasProvTotal").textContent=money(filtrados.reduce((n,p)=>n+p.total,0));
-  const top=filtrados.slice().sort((a,b)=>b.total-a.total)[0];$("comprasProvTop").textContent=top?.nombre||"—";$("comprasProvTopMonto").textContent=top?money(top.total):"Sin registros";
-  paginaProveedores=Math.min(paginaProveedores,Math.max(1,Math.ceil(filtrados.length/porPaginaCompras)));
-  const body=$("comprasProvBody");body.innerHTML=filtrados.slice((paginaProveedores-1)*porPaginaCompras,paginaProveedores*porPaginaCompras).map(p=>{const i=filtrados.indexOf(p);return `<tr><td>${escaparHtml(p.codigo||String(grupos.indexOf(p)+1).padStart(3,"0"))}</td><td><strong>${escaparHtml(p.nombre)}</strong></td><td>${escaparHtml(p.cuit)}</td><td><span class="compras-fiscal-tag">${escaparHtml(p.fiscal)}</span></td><td>${p.facturas.length}</td><td>${fechaCorta(p.ultima)}</td><td><strong>${money(p.total)}</strong></td><td><div class="compras-provider-row-actions"><button class="compras-row-action compras-provider-view-action" type="button" data-provider-index="${i}" title="Ver detalle" aria-label="Ver detalle de ${escaparHtml(p.nombre)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>${p.id?`<button class="compras-row-action compras-provider-edit-action" type="button" data-provider-edit="${escaparHtml(p.id)}" title="Editar proveedor" aria-label="Editar proveedor ${escaparHtml(p.nombre)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z"/></svg></button>`:""}</div></td></tr>`;}).join("")||'<tr><td colspan="8" class="compras-history-empty">No se encontraron proveedores.</td></tr>';
-  paginasCompras("comprasProvPaginas","comprasProvPaginacionInfo",filtrados.length,paginaProveedores,n=>{paginaProveedores=n;renderProveedores();});
-  body.querySelectorAll("[data-provider-edit]").forEach(btn=>btn.addEventListener("click",()=>abrirFichaProveedor(btn.dataset.providerEdit)));
-  body.querySelectorAll("[data-provider-index]").forEach(btn=>btn.addEventListener("click",()=>{const p=filtrados[Number(btn.dataset.providerIndex)];if(!p)return;$("comprasProvDetalleNombre").textContent=p.nombre;$("comprasProvDetalleInfo").textContent=`CUIT / DNI: ${p.cuit} · ${p.facturas.length} factura(s) · ${money(p.total)}`;const datos=$("comprasProvDatosFicha");if(datos){datos.innerHTML=p.id?`<div class="compras-datos-ficha">${[["Razón social",p.razonSocial],["Nombre comercial",p.nombreComercial],["Condición fiscal",p.condicionFiscal],["Dirección",p.direccion],["Localidad",p.localidad],["Provincia",p.provincia],["Teléfono",p.telefono],["Email",p.email],["Contacto",p.contacto],["Observaciones",p.observaciones]].filter(x=>x[1]).map(([k,v])=>`<div><small>${k}</small><strong>${escaparHtml(v)}</strong></div>`).join("")}</div><h4>Cuentas bancarias</h4>${(p.cuentas||[]).map(c=>`<div class="compras-banco-detalle">${escaparHtml([c.banco,c.titular,c.tipo,c.numero,c.cbu,c.alias,c.moneda].filter(Boolean).join(" · "))}${c.principal?" · Principal":""}</div>`).join("")||"Sin cuentas registradas"}`:"";}$("comprasProvDetalleBody").innerHTML=p.facturas.slice().sort((a,b)=>String(b.fecha||"").localeCompare(String(a.fecha||""))).map(f=>`<tr><td>${fechaCorta(f.fecha)}</td><td>${escaparHtml(f.comprobante||"—")}</td><td>${escaparHtml([f.puntoVenta,f.numero].filter(Boolean).join("-")||"—")}</td><td>${escaparHtml(f.rubro||"—")}</td><td><strong>${money(f.total)}</strong></td></tr>`).join("");$("comprasProvDetalle").classList.remove("oculto");$("comprasProvDetalle").scrollIntoView({block:"nearest"});}));
-}
-
 function mostrarVistaCompras(vista="editor"){
   const pantalla=$("adminTab-compras");if(!pantalla)return;
   pantalla.classList.toggle("compras-mostrando-historial",vista!=="editor");
   for(const [id,activa] of [["comprasEditor",vista==="editor"],["comprasHistorial",vista==="historial"],["comprasProveedoresVista",vista==="proveedores"]])$(id)?.classList.toggle("oculto",!activa);
   if(vista==="historial")renderHistorial();
-  if(vista==="proveedores"){ $("comprasProvDetalle")?.classList.add("oculto");renderProveedores(); void refrescarPadronCompras().then(()=>renderProveedores()).catch(error=>avisarCompras("Proveedores",error.message)); }
+  if(vista==="proveedores"){window.ProveedoresModulo?.openDirectory?.($("comprasProveedoresVista"));}else if($("comprasProveedoresVista")?.contains($("provApp"))){$("adminTab-proveedores").appendChild($("provApp"));}
   pantalla.scrollIntoView({block:"start",behavior:"instant"});
 }
-async function init(){ if(!$("adminTab-compras"))return; await cargarDatosCompras(); $("comprasLoteArchivos")?.addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";void subirLoteFacturas(fs);});$("comprasLoteLista")?.addEventListener("click",e=>{void accionPendiente(e).catch(error=>avisarCompras("Pendientes",error.message));});void actualizarBandejaFacturas();setInterval(()=>{if(document.visibilityState==="visible"&&!cargaLoteEnCurso)void actualizarBandejaFacturas();},6000); $("comprasFecha").value ||= hoy(); items=[itemVacio()]; renderItems(); inicializarSelectores($("adminTab-compras")); actualizarResumen(); document.addEventListener("click",()=>cerrarSelectores());
+async function init(){ if(!$("adminTab-compras"))return; $("comprasAbrirLote")?.addEventListener("click",()=>{const panel=$("comprasPanelLote");if(!panel)return;panel.hidden=!panel.hidden;$("comprasAbrirLote").setAttribute("aria-expanded",String(!panel.hidden));}); await cargarDatosCompras(); $("comprasLoteArchivos")?.addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";void subirLoteFacturas(fs);});const drop=$("comprasLoteDrop");if(drop){drop.addEventListener("click",()=>{if(!cargaLoteEnCurso)$("comprasLoteArchivos")?.click();});drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("is-dragover");});drop.addEventListener("dragleave",()=>drop.classList.remove("is-dragover"));drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("is-dragover");void subirLoteFacturas([...e.dataTransfer.files]);});}$("comprasLoteLista")?.addEventListener("click",e=>{void accionPendiente(e).catch(error=>avisarCompras("Pendientes",error.message));});void actualizarBandejaFacturas();setInterval(()=>{if(document.visibilityState==="visible"&&!cargaLoteEnCurso)void actualizarBandejaFacturas();},6000); $("comprasFecha").value ||= hoy(); inicializarSelectores($("adminTab-compras")); actualizarResumen(); document.addEventListener("click",()=>cerrarSelectores());
   // Flecha superior: volver a Nueva Factura desde Historial o Proveedores.
   $("adminHeaderBackBtn")?.addEventListener("click",(event)=>{
     const compras=$("adminTab-compras");
@@ -928,7 +865,6 @@ async function init(){ if(!$("adminTab-compras"))return; await cargarDatosCompra
     event.stopImmediatePropagation();
     mostrarVistaCompras("editor");
   },true);
-  $("comprasProvNuevo")?.addEventListener("click",()=>abrirFichaProveedor());
   $("comprasFichaProveedorCerrar")?.addEventListener("click",()=>$("comprasFichaProveedorModal").classList.add("oculto"));
   $("comprasFichaProveedorCancelar")?.addEventListener("click",()=>$("comprasFichaProveedorModal").classList.add("oculto"));
   const archivoInput = $("comprasArchivo");
@@ -955,17 +891,17 @@ async function init(){ if(!$("adminTab-compras"))return; await cargarDatosCompra
     const file = e.dataTransfer?.files?.[0];
     if (file) setArchivo(file);
   });
-  $("comprasAgregarItem")?.addEventListener("click",()=>{items.push(itemVacio());invalidarImportesDetectados();renderItems()}); $("comprasEditarItems")?.addEventListener("click",()=>$("comprasItemsBody")?.querySelector("input")?.focus()); ["comprasSubtotal","comprasDescuentos","comprasNeto21","comprasNeto105","comprasIibb","comprasSuss","comprasGanancias","comprasOtrosImpuestos","comprasTotalNeto","comprasTotal"].forEach(id=>{
+  ["comprasSubtotal","comprasDescuentos","comprasNeto21","comprasNeto105","comprasIibb","comprasSuss","comprasGanancias","comprasOtrosImpuestos","comprasTotalNeto","comprasTotal"].forEach(id=>{
     const el=$(id); if(!el) return;
     el.addEventListener("input",()=>{
       formatearImporteMientrasEscribe(el);
       totalesManuales.add(id);
-      if (id !== "comprasTotal") { importesDetectados = null; totalesManuales.delete("comprasTotal"); }
+      if (id !== "comprasTotal" && !importesDetectados && !facturaEditandoId) totalesManuales.delete("comprasTotal");
       calcularTotales();
     });
     el.addEventListener("focus",()=>{ if (!String(el.value || "").trim()) el.value="$ 0"; });
     el.addEventListener("blur",()=>{ el.value=importeAR(el.value); });
-  }); $("comprasComprobante")?.addEventListener("input",calcularTotales); $("comprasZoomOut")?.addEventListener("click",()=>ajustarZoom(-.15)); $("comprasZoomIn")?.addEventListener("click",()=>ajustarZoom(.15)); $("comprasPreviewReset")?.addEventListener("click",()=>ajustarZoom(0,true)); $("comprasQuitarArchivo")?.addEventListener("click",()=>resetForm()); $("comprasAdjuntoBtn")?.addEventListener("click",()=>$("comprasAdjunto")?.click()); $("comprasAdjunto")?.addEventListener("change",e=>{adjuntos.push(...e.target.files);renderAdjuntos();e.target.value=""}); $("comprasGuardar")?.addEventListener("click",(e)=>{e.preventDefault(); guardar();}); $("comprasCancelar")?.addEventListener("click",cancelarEdicionOLimpiar); $("comprasVerHistorial")?.addEventListener("click",()=>mostrarVistaCompras("historial")); $("comprasVerTodasInferior")?.addEventListener("click",()=>mostrarVistaCompras("historial")); $("comprasVerProveedores")?.addEventListener("click",()=>mostrarVistaCompras("proveedores")); $("comprasProvBuscar")?.addEventListener("input",()=>{paginaProveedores=1;$("comprasProvDetalle")?.classList.add("oculto");renderProveedores();}); $("comprasProvLimpiar")?.addEventListener("click",()=>{$("comprasProvBuscar").value="";$("comprasProvFiscal").value="";$("comprasProvOrden").value="nombre";paginaProveedores=1;$("comprasProvDetalle")?.classList.add("oculto");renderProveedores();}); $("comprasProvCerrarDetalle")?.addEventListener("click",()=>$("comprasProvDetalle")?.classList.add("oculto")); $("comprasProvFiscal")?.addEventListener("change",()=>{paginaProveedores=1;renderProveedores();});$("comprasProvOrden")?.addEventListener("change",()=>{paginaProveedores=1;renderProveedores();});$("comprasHistProveedor")?.addEventListener("change",()=>{paginaHistorial=1;renderHistorial();});$("comprasHistBuscar")?.addEventListener("input",()=>{paginaHistorial=1;renderHistorial();}); $("comprasHistMes")?.addEventListener("change",renderHistorial); ["comprasHistTipo","comprasHistDesde","comprasHistHasta"].forEach(id=>$(id)?.addEventListener("change",()=>{paginaHistorial=1;renderHistorial();})); $("comprasHistLimpiar")?.addEventListener("click",()=>{["comprasHistBuscar","comprasHistTipo","comprasHistDesde","comprasHistHasta","comprasHistProveedor"].forEach(id=>{if($(id))$(id).value="";});renderHistorial();}); $("comprasObservaciones")?.addEventListener("input",e=>{const c=document.querySelector("#adminTab-compras .compras-char-count");if(c)c.textContent=`${e.target.value.length} / 500`;}); $("comprasNuevoProveedor")?.addEventListener("click",()=>$("comprasProveedor")?.focus()); $("comprasBuscarProveedor")?.addEventListener("click",()=>$("comprasProveedor")?.focus());
+  }); $("comprasComprobante")?.addEventListener("input",calcularTotales); $("comprasZoomOut")?.addEventListener("click",()=>ajustarZoom(-.15)); $("comprasZoomIn")?.addEventListener("click",()=>ajustarZoom(.15)); $("comprasPreviewFull")?.addEventListener("click",async()=>{const card=$("comprasPreview")?.closest(".compras-preview-card");if(!card)return;try{if(document.fullscreenElement===card)await document.exitFullscreen();else if(card.requestFullscreen)await card.requestFullscreen();}catch(error){console.warn("Vista completa no disponible",error);}}); $("comprasPreviewDownload")?.addEventListener("click",()=>{if(!previewUrl||!archivoActual)return;const link=document.createElement("a");link.href=previewUrl;link.download=archivoActual.name;link.click();}); document.addEventListener("fullscreenchange",()=>{if(archivoActual)ajustarZoom(0);}); $("comprasPreviewReset")?.addEventListener("click",()=>ajustarZoom(0,true)); $("comprasQuitarArchivo")?.addEventListener("click",()=>resetForm()); $("comprasAdjuntoBtn")?.addEventListener("click",()=>$("comprasAdjunto")?.click()); $("comprasAdjunto")?.addEventListener("change",e=>{adjuntos.push(...e.target.files);renderAdjuntos();e.target.value=""}); $("comprasGuardar")?.addEventListener("click",(e)=>{e.preventDefault(); guardar();}); $("comprasCancelar")?.addEventListener("click",cancelarEdicionOLimpiar); $("comprasVerHistorial")?.addEventListener("click",()=>mostrarVistaCompras("historial")); $("comprasVerTodasInferior")?.addEventListener("click",()=>mostrarVistaCompras("historial")); $("comprasVerProveedores")?.addEventListener("click",()=>mostrarVistaCompras("proveedores")); $("comprasHistProveedor")?.addEventListener("change",()=>{paginaHistorial=1;renderHistorial();});$("comprasHistBuscar")?.addEventListener("input",()=>{paginaHistorial=1;renderHistorial();}); $("comprasHistMes")?.addEventListener("change",renderHistorial); ["comprasHistTipo","comprasHistDesde","comprasHistHasta"].forEach(id=>$(id)?.addEventListener("change",()=>{paginaHistorial=1;renderHistorial();})); $("comprasHistLimpiar")?.addEventListener("click",()=>{["comprasHistBuscar","comprasHistTipo","comprasHistDesde","comprasHistHasta","comprasHistProveedor"].forEach(id=>{if($(id))$(id).value="";});renderHistorial();}); $("comprasObservaciones")?.addEventListener("input",e=>{const c=document.querySelector("#adminTab-compras .compras-char-count");if(c)c.textContent=`${e.target.value.length} / 500`;}); $("comprasNuevoProveedor")?.addEventListener("click",()=>$("comprasProveedor")?.focus()); $("comprasBuscarProveedor")?.addEventListener("click",()=>$("comprasProveedor")?.focus());
 }
-window.ComprasFacturas={render(){actualizarResumen();renderItems();},actualizarResumen,limpiar:()=>resetForm()};
+window.ComprasFacturas={supplierInvoices:()=>facturas(),render(){actualizarResumen();calcularTotales();},actualizarResumen,limpiar:()=>resetForm()};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();

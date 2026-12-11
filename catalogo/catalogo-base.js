@@ -724,7 +724,7 @@ function imagenCircularRubro(nombre = "") {
     "verduleria",
     "vinoteca-y-aperitivos"
   ]);
-  return fotos.has(slug) ? `./assets/categoria-rubro-centrado-${slug}.webp?v=7` : "";
+  return fotos.has(slug) ? `./assets/categoria-rubro-centrado-${slug}.webp?v=9` : "";
 }
 function renderRubrosPortadaMovil() {
   const nav = document.getElementById("catalogoAllRubrosMobile");
@@ -834,6 +834,7 @@ function renderProductCard(producto) {
 }
 
 let ofertasHome = [];
+let masVendidosHome = [];
 let ofertasCargadas = false;
 window.addEventListener('catalogo-producto-actualizado', async (evento) => {
   const producto = evento.detail?.producto;
@@ -858,9 +859,10 @@ async function cargarOfertasHome() {
     ofertasHome = Array.isArray(data.productos) ? data.productos : [];
     ofertasCargadas = true;
   } catch (error) { console.warn("No se pudieron cargar las ofertas", error); ofertasHome = []; ofertasCargadas = true; }
+  try { const ranking = await apiJson("/catalogo/api/productos?masVendidos=1&limite=25"); masVendidosHome = ranking.origen === "ranking-importado" && Array.isArray(ranking.productos) ? ranking.productos.slice(0, 25) : []; } catch(e) { masVendidosHome = []; }
   renderHomeProducts();
   renderMobileOffers();
-  if (document.body.classList.contains("catalogo-mobile-offers-active")) { renderProducts(); updateHeading(); }
+  if (document.body.classList.contains("catalogo-mobile-offers-active") || document.body.classList.contains("catalogo-mobile-bestsellers-active")) { renderProducts(); updateHeading(); }
 }
 function renderMobileOffers() {
   const grid = document.getElementById("catalogoMobileOffersGrid");
@@ -874,10 +876,8 @@ function renderHomeProducts() {
   if (!els.bestSellersGrid) return;
   const destacados = ofertasHome.filter((p) => p.destacado);
   els.bestSellersGrid.innerHTML = destacados.map(renderProductCard).join("");
-  // Mantener la selección inicial que se utilizaba antes de separar Ofertas.
-  // No hay un ranking de ventas disponible en esta API.
   if (els.masVendidosGrid) {
-    els.masVendidosGrid.innerHTML = state.productos.map(renderProductCard).join("");
+    els.masVendidosGrid.innerHTML = masVendidosHome.length ? masVendidosHome.map(renderProductCard).join("") : `<p class="catalogo-mobile-offers-empty">No hay productos más vendidos disponibles por el momento.</p>`;
   }
 }
 
@@ -944,7 +944,7 @@ async function cargarGrupoBebidas() {
 
 function productosOrdenados() {
   const items = document.body.classList.contains("catalogo-mobile-bestsellers-active")
-    ? [...state.productos].filter(p => !state.busqueda || `${p.nombre || ""} ${p.codigo || ""}`.toLowerCase().includes(state.busqueda.toLowerCase()))
+    ? [...masVendidosHome].filter(p => !state.busqueda || `${p.nombre || ""} ${p.codigo || ""}`.toLowerCase().includes(state.busqueda.toLowerCase()))
     : document.body.classList.contains("catalogo-mobile-offers-active")
     ? ofertasHome.filter(p => p.destacado && p.visible !== false && precioVigente(p) < Number(p.precio) && (!state.busqueda || `${p.nombre || ""} ${p.codigo || ""} ${p.rubro || ""}`.toLowerCase().includes(state.busqueda.toLowerCase())))
     : [...state.productos];
@@ -973,7 +973,7 @@ function updateHeading() {
   if (document.body.classList.contains("catalogo-mobile-bestsellers-active")) {
     els.eyebrow.textContent = "CATÁLOGO";
     els.title.textContent = "Más vendidos";
-    els.count.textContent = pluralProductos(state.total);
+    els.count.textContent = pluralProductos(productosOrdenados().length);
     if (els.pagination) els.pagination.hidden = true;
     return;
   }
@@ -1079,6 +1079,7 @@ async function verificarProductoParaCompra(codigo) {
 async function retirarProductoNoDisponible(codigo) {
   state.productos = state.productos.filter(p => String(p.codigo) !== String(codigo));
   ofertasHome = ofertasHome.filter(p => String(p.codigo) !== String(codigo));
+  masVendidosHome = masVendidosHome.filter(p => String(p.codigo) !== String(codigo));
   state.carrito = state.carrito.filter(p => String(p.codigo) !== String(codigo));
   guardarCarrito(); renderCart();
   renderProducts(); renderHomeProducts(); renderMobileOffers();
@@ -1163,7 +1164,7 @@ async function comprobarActualizacionCatalogo() {
 }
 
 async function apiJson(path) {
-  const response = await fetch(`${API_BASE_URL}${path}`, { headers: { Accept: "application/json" } });
+  const response = await fetch(`${API_BASE_URL}${path}`, { cache: "no-store", headers: { Accept: "application/json" } });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const data = await response.json();
   if (!data?.ok) throw new Error(data?.mensaje || "Respuesta inválida");
@@ -1287,7 +1288,7 @@ function buscar(texto = "", { desplazar = true } = {}) {
   document.getElementById("productos")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-function buscarProducto(codigo) { return state.productos.find((p) => p.codigo === codigo) || ofertasHome.find((p) => p.codigo === codigo) || state.carrito.find((p) => p.codigo === codigo); }
+function buscarProducto(codigo) { return state.productos.find((p) => p.codigo === codigo) || masVendidosHome.find((p) => p.codigo === codigo) || ofertasHome.find((p) => p.codigo === codigo) || state.carrito.find((p) => p.codigo === codigo); }
 
 async function agregarPrimeraUnidad(codigo) {
   const vigente = await verificarProductoParaCompra(codigo);
@@ -1457,6 +1458,10 @@ function cerrarDrawers() {
 
 function bindEvents() {
   document.addEventListener("click", (event) => {
+    if (event.target.closest("[data-show-best-sellers]")) {
+      document.querySelector('[data-menu-view="vendidos"]')?.click();
+      return;
+    }
     const showProducts = event.target.closest("[data-show-products]");
     if (showProducts) return abrirCatalogoCompleto();
 

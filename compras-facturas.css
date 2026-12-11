@@ -1251,3 +1251,117 @@ html[data-theme="dark"] .compras-screen{--cf-text:#f2f5f8;--cf-muted:#a8b2c2;--c
     overflow:auto!important;
   }
 }
+
+/* Nueva Factura: presentación visual del editor, sin afectar historial ni proveedores. */
+#adminTab-compras > .compras-hero{padding:14px 18px;border-radius:16px;background:linear-gradient(110deg,#e90032 0%,#e51e47 38%,#fce0e6 100%);flex-wrap:wrap;box-shadow:0 5px 18px #b51b3020}
+#adminTab-compras > .compras-hero h1,#adminTab-compras > .compras-hero p{color:#fff}
+#adminTab-compras > .compras-hero .compras-title-icon{background:#ffffff26;box-shadow:none}
+#adminTab-compras > .compras-hero .compras-history-btn{background:#fff;color:#9e1233;border:1px solid #ffffff80;border-radius:24px;box-shadow:0 3px 9px #a1122720;white-space:nowrap;padding:0 13px}
+#adminTab-compras > .compras-hero .compras-history-btn:hover,#adminTab-compras > .compras-hero .compras-history-btn[aria-expanded=true]{background:#ffe9ee;color:#b0002a}
+#adminTab-compras > .compras-lote-panel[hidden],#adminTab-compras.compras-mostrando-historial > .compras-lote-panel{display:none!important}
+#adminTab-compras > .compras-lote-panel{margin-bottom:14px}
+#comprasEditor .compras-kpi{background:linear-gradient(125deg,#f7fbff,#e5efff);border-color:#c7dbfa}
+#comprasEditor .compras-kpi.tone-red .compras-kpi-mark{background:#d7e7ff;color:#1768ef}
+#comprasEditor .compras-kpi.tone-green{background:linear-gradient(125deg,#f5fffa,#def7ed);border-color:#c9eadb}
+#comprasEditor .compras-kpi.tone-blue{background:linear-gradient(125deg,#faf8ff,#ece5ff);border-color:#ddd3fa}
+#comprasEditor .compras-kpi.tone-blue .compras-kpi-mark{background:#e1d6ff;color:#7142e9}
+#comprasEditor .compras-kpi.tone-violet{background:linear-gradient(125deg,#fffdf8,#fff2dc);border-color:#f2dfbd}
+#comprasEditor .compras-kpi.tone-violet .compras-kpi-mark{background:#ffebc5;color:#bd7100}
+#adminTab-compras #comprasEditor .compras-card{border-radius:16px!important;box-shadow:0 4px 14px #2236530c}
+#adminTab-compras #comprasEditor .compras-dropzone{background:linear-gradient(145deg,#fff8fa,#ffeef2);border-color:#f67b94;border-radius:14px}
+#adminTab-compras #comprasEditor .compras-upload-default b{background:linear-gradient(180deg,#ff2854,#d90032);border-radius:24px!important;min-width:0!important;max-width:100%;box-sizing:border-box}
+#adminTab-compras #comprasEditor .compras-auto-check{padding:8px;border:1px solid var(--cf-line);border-radius:9px;background:var(--cf-soft);margin-top:5px!important}
+#adminTab-compras #comprasEditor .compras-form-grid{padding:9px;border:1px solid var(--cf-line);border-radius:12px;background:var(--cf-soft)}
+#adminTab-compras #comprasEditor .compras-preview-empty{background:#edf1f6;border:1px solid #d6dfea;border-radius:10px;box-shadow:inset 0 1px 5px #1720330c}
+#adminTab-compras #comprasEditor .compras-preview-actions button{border-radius:9px;height:32px}
+#adminTab-compras #comprasEditor .compras-total-cards .compras-total-highlight{background:radial-gradient(ellipse at 100% 120%,#ff5378 0%,transparent 60%),linear-gradient(135deg,#f41443,#cb002e);border-color:#d90032;box-shadow:0 4px 12px #d9003220}
+#adminTab-compras #comprasEditor .compras-total-highlight>span{color:#fff!important;font-size:12px!important;line-height:1.4!important}
+#adminTab-compras #comprasEditor .compras-total-highlight>input{color:#fff!important;font-size:clamp(18px,1.7vw,30px)!important;caret-color:#fff}
+#adminTab-compras #comprasEditor .compras-observaciones-row .primary{background:linear-gradient(180deg,#ff2450,#d90032);border-radius:10px}
+#adminTab-compras #comprasEditor .compras-mini-table th{background:#eaf0f8;color:#263b58;font-weight:800}
+#adminTab-compras #comprasEditor button:focus-visible,#adminTab-compras > .compras-hero button:focus-visible{outline:2px solid #3578d8;outline-offset:2px}
+@media(min-width:1181px){
+ #adminTab-compras #comprasEditor .compras-main-grid{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)!important}
+ #adminTab-compras #comprasEditor .compras-main-grid>.compras-card{height:350px!important;min-height:350px!important;max-height:none!important}
+ #adminTab-compras #comprasEditor .compras-data-card .compras-form-grid{gap:7px 8px!important}
+ #adminTab-compras #comprasEditor .compras-total-cards{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.3fr)!important}
+}
+@media(max-width:760px){#adminTab-compras > .compras-hero{padding:12px;gap:12px;background:linear-gradient(120deg,#d90032,#ef4768)}#adminTab-compras > .compras-hero .compras-hero-actions{justify-content:flex-start}#adminTab-compras #comprasEditor .compras-main-grid>.compras-card{min-height:0!important;height:auto!important}#adminTab-compras #comprasEditor .compras-preview-empty{min-height:240px!important}}
+html[data-theme="dark"] #adminTab-compras #comprasEditor .compras-kpi{background:#202b3c;border-color:#39495e}
+html[data-theme="dark"] #adminTab-compras #comprasEditor .compras-kpi strong,html[data-theme="dark"] #adminTab-compras #comprasEditor .compras-kpi small,html[data-theme="dark"] #adminTab-compras #comprasEditor .compras-kpi em{color:#e3eaf5}
+html[data-theme="dark"] #adminTab-compras #comprasEditor .compras-dropzone,html[data-theme="dark"] #adminTab-compras #comprasEditor .compras-preview-empty{background:#192332;border-color:#47566b}
+html[data-theme="dark"] #adminTab-compras #comprasEditor .compras-form-grid label>span{color:#e3eaf5}
+html[data-theme="dark"] #adminTab-compras #comprasEditor .compras-mini-table th{background:#29364a;color:#e3eaf5}
+/* Composición del formulario según la maqueta aprobada. */
+#adminTab-compras #comprasEditor .compras-data-card .compras-form-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important;background:none;border:0;padding:0;gap:10px!important;align-items:stretch}
+#comprasEditor .compras-field-group{min-width:0;border:1px solid var(--cf-line);border-radius:14px;padding:10px;background:var(--cf-soft);box-shadow:0 2px 6px #17203308}
+#comprasEditor .compras-field-group h3{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800;margin:0 0 9px;color:var(--cf-text)}
+#comprasEditor .compras-field-group h3 svg{width:17px;height:17px;color:#ed1745}
+#comprasEditor .compras-field-grid{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+#comprasEditor .compras-field-group.fiscal .compras-field-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#adminTab-compras #comprasEditor .compras-form-grid label>span{font-size:12px!important;font-weight:750!important}
+#adminTab-compras #comprasEditor .compras-form-grid input,#adminTab-compras #comprasEditor .compras-form-grid select,#adminTab-compras #comprasEditor .compras-form-grid .compras-select-trigger{font-size:12px!important;height:36px!important;min-height:36px!important;max-height:36px!important;box-sizing:border-box!important;padding-block:0!important}
+#adminTab-compras #comprasEditor .compras-form-grid .compras-inline button{height:36px!important;min-height:36px!important;max-height:36px!important;box-sizing:border-box!important;padding-block:0!important}
+#adminTab-compras #comprasEditor .compras-form-grid .compras-inline{align-items:center}
+#adminTab-compras #comprasEditor .compras-card h2{font-size:18px!important;font-weight:800!important}
+#adminTab-compras #comprasEditor .compras-kpi-mark{border-radius:20px!important}
+#adminTab-compras #comprasEditor .compras-kpi-mark .app-icon{width:32px!important;height:32px!important}
+#adminTab-compras #comprasEditor .compras-kpi strong{font-size:26px!important;font-weight:850!important}
+#adminTab-compras #comprasEditor .compras-kpi small,#adminTab-compras #comprasEditor .compras-kpi em{font-size:12px!important}
+#adminTab-compras #comprasEditor .compras-import-card .compras-card-title>span{background:#ffe4eb;color:#ed1745}
+#adminTab-compras #comprasEditor .compras-upload-default>span:first-child{width:72px!important;height:72px!important;border-radius:50%!important}
+#adminTab-compras #comprasEditor .compras-upload-default>span:first-child svg{width:38px!important;height:38px!important}
+#adminTab-compras #comprasEditor .compras-upload-default b{min-width:70%!important;font-size:14px!important}
+#adminTab-compras #comprasEditor .compras-total-icon{border-radius:50%!important}
+#adminTab-compras #comprasEditor .compras-total-highlight>span{font-size:14px!important;font-weight:800!important}
+#adminTab-compras #comprasEditor .compras-total-highlight>input{font-size:clamp(18px,2vw,32px)!important;font-weight:850!important}
+#adminTab-compras > .compras-hero .compras-history-btn{border-radius:24px!important;font-size:13px!important}
+@media(min-width:1181px){
+#adminTab-compras #comprasEditor .compras-main-grid{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)!important;gap:12px!important}
+#adminTab-compras #comprasEditor .compras-main-grid>.compras-card{height:365px!important;min-height:365px!important}
+#adminTab-compras #comprasEditor .compras-observaciones-row textarea,#adminTab-compras #comprasEditor .compras-observaciones-row button{height:48px!important;min-height:48px!important}
+}
+@media(max-width:760px){#adminTab-compras #comprasEditor .compras-data-card .compras-form-grid{grid-template-columns:1fr!important}}
+
+/* Acabado de Nueva Factura: altura intrínseca compartida y controles de documento. */
+#adminTab-compras #comprasEditor .compras-main-grid>.compras-card{height:auto!important;max-height:none!important;min-width:0;box-sizing:border-box;align-self:stretch}
+#adminTab-compras #comprasEditor .compras-data-card .compras-form-grid{flex:1 0 auto;min-height:0;align-content:start}
+#adminTab-compras #comprasEditor .compras-field-group{box-sizing:border-box;min-width:0;padding:10px}
+#adminTab-compras #comprasEditor .compras-field-grid{gap:7px}
+#adminTab-compras #comprasEditor .compras-upload-default>span:first-child{flex:0 0 72px;aspect-ratio:1}
+#adminTab-compras #comprasEditor .compras-preview-card>header>.app-icon{color:#ed1745;width:22px;height:22px}
+#adminTab-compras #comprasEditor .compras-preview-full{border:1px solid var(--cf-line);border-radius:8px;background:var(--cf-soft);color:var(--cf-text);width:30px;height:30px;cursor:pointer;font-size:20px}
+#adminTab-compras #comprasEditor .compras-preview-actions{justify-content:center;align-items:center;flex-wrap:wrap;gap:4px}
+#adminTab-compras #comprasEditor .compras-preview-zoom{font-weight:800;padding:0 4px;color:var(--cf-text)}
+#adminTab-compras #comprasEditor .compras-preview-actions button:disabled{opacity:.4;cursor:default}
+#adminTab-compras #comprasEditor .compras-preview-card:fullscreen{width:100%!important;height:100%!important;max-height:none!important;background:var(--cf-soft);padding:20px!important}
+#adminTab-compras #comprasEditor .compras-preview-card:fullscreen .compras-preview-empty{flex:1 1 0!important;height:auto!important;max-height:none!important}
+#adminTab-compras #comprasEditor .compras-total-cards .compras-total-highlight{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 95% 160%,#ff6b8b 0 42%,transparent 43%),radial-gradient(ellipse at 15% 165%,#ff426c 0 48%,transparent 49%),linear-gradient(135deg,#f41443,#cb002e);padding:12px!important;gap:4px!important}
+#adminTab-compras #comprasEditor .compras-total-symbol{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#ffffff26;color:white;flex:none}
+#adminTab-compras #comprasEditor .compras-total-symbol .app-icon{width:23px;height:23px}
+#adminTab-compras #comprasEditor .compras-total-highlight>span{font-size:12px!important;line-height:1.3!important}
+#adminTab-compras #comprasEditor .compras-total-highlight>input.compras-total-input{font-size:clamp(19px,1.8vw,30px)!important;line-height:1.2!important;color:white!important}
+#adminTab-compras #comprasEditor .compras-registered{display:inline-block;background:#dcfce7;color:#166534;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:700}
+#adminTab-compras #comprasEditor .compras-mini-table th{font-size:12px!important}
+@media(min-width:1181px){#adminTab-compras #comprasEditor .compras-main-grid{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)!important;align-items:stretch}#adminTab-compras #comprasEditor .compras-main-grid>.compras-card{min-height:365px!important;grid-row:1!important}#adminTab-compras #comprasEditor .compras-preview-empty{flex:1 1 0!important;min-height:200px!important}}
+
+/* Bandeja de importación masiva: estilos limitados al panel. */
+#comprasPanelLote{padding:16px;border:1px solid var(--cf-line,#dce3ed);border-radius:16px;background:#fff;color:var(--cf-text,#142039)}
+#comprasPanelLote .compras-lote-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+#comprasPanelLote .compras-lote-heading{flex:1;min-width:180px}
+#comprasPanelLote h2,#comprasPanelLote h3{margin:0;font-size:16px}
+#comprasPanelLote .compras-lote-heading p{margin:4px 0 0;color:var(--cf-muted,#64748b);font-size:12px}
+#comprasPanelLote .compras-lote-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#ffe5eb;color:#ed1041}
+#comprasPanelLote .compras-lote-upload{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(180deg,#ff2454,#e60036);color:#fff;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;font-weight:700;box-shadow:0 4px 10px #ed10411a}
+#comprasPanelLote .compras-lote-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+#comprasPanelLote .compras-lote-kpi{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border:1px solid var(--lote-border,#dce3ed);border-radius:10px;font-size:12px}
+#comprasPanelLote .compras-lote-kpi strong{font-size:23px;color:var(--cf-text,#142039)}
+#comprasPanelLote .compras-lote-kpi>span{display:flex;align-items:center;gap:9px}#comprasPanelLote .compras-lote-kpi .app-icon{width:30px;height:30px;padding:7px;box-sizing:border-box;border-radius:9px;background:#ffffff99;flex:none}
+#comprasPanelLote .blue{background:#eff5ff;color:#2563eb;--lote-border:#d5e4fa}#comprasPanelLote .amber{background:#fff5e5;color:#a85c00;--lote-border:#f5e3c5}#comprasPanelLote .purple{background:#f3edff;color:#7c3aed;--lote-border:#e5dafa}#comprasPanelLote .red{background:#fff0f3;color:#d71945;--lote-border:#f6d6df}
+#comprasPanelLote .compras-lote-drop{width:100%;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:14px;border:1px dashed #edcbd4;border-radius:10px;background:#fff8fa;color:#d71945;cursor:pointer;font-size:12px}
+#comprasPanelLote .compras-lote-drop small{color:var(--cf-muted,#64748b)}#comprasPanelLote .compras-lote-drop.is-dragover{background:#ffe5eb}
+#comprasPanelLote .compras-lote-queue-title{margin-top:14px;font-size:14px}#comprasPanelLote .compras-lote-estado{font-size:12px;margin:6px 0;color:var(--cf-muted,#64748b);overflow-wrap:anywhere}
+#comprasPanelLote .compras-lote-estado:empty{margin:0;padding:0}#comprasPanelLote .compras-lote-vacio{margin:8px 0 0;padding:12px;text-align:center;background:var(--cf-soft,#f5f7fa);border-radius:8px;color:var(--cf-muted,#64748b)}
+#comprasPanelLote .compras-lote-fila{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px;border-bottom:1px solid var(--cf-line,#dce3ed)}#comprasPanelLote .compras-lote-fila>div:first-child{min-width:0;overflow-wrap:anywhere}#comprasPanelLote .compras-lote-fila small{display:block;color:var(--cf-muted,#64748b)}#comprasPanelLote .compras-lote-acciones{display:flex;gap:6px;flex-wrap:wrap}#comprasPanelLote .compras-lote-acciones button{border:1px solid var(--cf-line,#dce3ed);border-radius:8px;padding:6px 10px;background:var(--cf-soft,#f5f7fa);color:var(--cf-text,#142039);cursor:pointer}
+html[data-theme="dark"] #comprasPanelLote{background:#202734}html[data-theme="dark"] #comprasPanelLote .compras-lote-kpi{background:#202b3c;color:#e3eaf5;--lote-border:#384458}html[data-theme="dark"] #comprasPanelLote .compras-lote-kpi strong{color:#e3eaf5}html[data-theme="dark"] #comprasPanelLote .compras-lote-kpi .app-icon{background:#ffffff12}html[data-theme="dark"] #comprasPanelLote .compras-lote-drop{background:#302333;color:#ff9db3}
+@media(max-width:700px){#comprasPanelLote .compras-lote-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#comprasPanelLote .compras-lote-fila{flex-wrap:wrap}}
