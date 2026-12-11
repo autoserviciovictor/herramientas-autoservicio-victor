@@ -1,6 +1,7 @@
 const STORAGE_PREFIX = "autoservicio_horarios_turnos_sector_v2:";
 const DEFAULTS = [];
 let sectorActual = "";
+const turnosEnMemoria = new Map();
 function hora24(valor) {
   const texto = String(valor || "")
     .trim()
@@ -52,15 +53,18 @@ function seleccionarSector(sector) {
   return cargar();
 }
 function cargar(sector = sectorActual) {
+  const key = clave(sector);
+  if (turnosEnMemoria.has(key)) return normalizar(turnosEnMemoria.get(key));
   try {
-    return normalizar(JSON.parse(localStorage.getItem(clave(sector)) || "[]"));
+    return normalizar(JSON.parse(localStorage.getItem(key) || "[]"));
   } catch {
     return [];
   }
 }
 function guardarLocal(items, sector = sectorActual) {
   const limpios = normalizar(items);
-  localStorage.setItem(clave(sector), JSON.stringify(limpios));
+  turnosEnMemoria.set(clave(sector), limpios);
+  // La respuesta del servidor es la fuente vigente. No escribir otra copia persistente.
   window.dispatchEvent(
     new CustomEvent("autoservicio:horarios-config", {
       detail: { sector, turnos: limpios },
@@ -89,7 +93,7 @@ async function cargarRemoto(sector = sectorActual, estricto = false) {
 async function guardar(items, sector = sectorActual) {
   const limpios = normalizar(items);
   if (!limpios.length) throw new Error("Debe existir al menos un horario.");
-  if (!sector) return guardarLocal(limpios, sector);
+  if (!sector) throw new Error("Seleccioná un sector antes de guardar.");
   const base = window.API_BASE_URL || window.AutoservicioConfig?.API_BASE_URL;
   const r = await fetch(`${base}/horarios/turnos`, {
     method: "PUT",
@@ -123,4 +127,5 @@ window.AutoservicioHorariosConfig = {
 
 window.addEventListener("autoservicio:sesion", () => {
   sectorActual = "";
+  turnosEnMemoria.clear();
 });
