@@ -68,7 +68,7 @@ function guardarLocal(items, sector = sectorActual) {
   );
   return limpios;
 }
-async function cargarRemoto(sector = sectorActual) {
+async function cargarRemoto(sector = sectorActual, estricto = false) {
   seleccionarSector(sector);
   if (!sector) return cargar(sector);
   const base = window.API_BASE_URL || window.AutoservicioConfig?.API_BASE_URL;
@@ -81,6 +81,7 @@ async function cargarRemoto(sector = sectorActual) {
       throw new Error(data.mensaje || "No se pudieron cargar los horarios");
     return guardarLocal(data.turnos, sector);
   } catch (error) {
+    if (estricto) throw error;
     console.warn("Horarios: usando configuración local", error);
     return cargar(sector);
   }

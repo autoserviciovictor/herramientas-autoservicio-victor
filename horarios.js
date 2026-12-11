@@ -1953,6 +1953,7 @@ function actualizarCamposTurnoCortado() {
 }
 function abrirTurnoConfig(turno = null) {
   turnoConfigEditando = turno;
+  mensajeTurnoConfig("");
   $("horariosTurnoModalTitulo").textContent = turno
     ? "Editar horario"
     : "Nuevo horario";
@@ -1978,23 +1979,44 @@ function detalleTurnoConfig(t) {
     ? `${t.inicio} - ${t.fin} / ${t.inicio2} - ${t.fin2}`
     : `${t.inicio} - ${t.fin}`;
 }
+function confirmarUnificacionHorarios(grupos, repetidos, sector) {
+  return new Promise(resolve => {
+    const dialog = document.createElement("dialog");
+    dialog.setAttribute("aria-label", "Unificar horarios duplicados");
+    dialog.style.cssText = "padding:0;border:0;border-radius:18px;width:min(620px,calc(100% - 24px));max-height:90dvh;color:#111827;background:white;box-shadow:0 24px 80px #0005;";
+    const style = document.createElement("style");
+    style.textContent = ".horarios-unificar::backdrop{background:#18223599;backdrop-filter:blur(3px)}";
+    dialog.className = "horarios-unificar";
+    dialog.innerHTML = `<div style="display:flex;flex-direction:column;max-height:90dvh"><header style="background:linear-gradient(120deg,#ff1248,#d90038);color:white;padding:22px"><strong style="font-size:21px">Unificar horarios duplicados</strong><div style="margin-top:6px;font-size:14px">${esc(sector)} · ${repetidos} registros duplicados</div></header><div style="overflow:auto;padding:20px;min-height:0"><p style="margin:0 0 16px;font-size:14px">Revisá los horarios antes de confirmar. Las asignaciones pasarán al horario conservado y adoptarán su color.</p>${grupos.map(grupo => `<section style="border:1px solid #dce3ed;border-radius:12px;margin-bottom:12px;padding:12px"><strong>${esc(detalleTurnoConfig(grupo[0]))}</strong>${grupo.map((t,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eef1f5;margin-top:6px"><span style="width:24px;height:24px;border-radius:7px;background:${escAttr(t.color)};flex:none"></span><div style="flex:1;font-size:13px">${esc(nombreColorTurno(t.color))}<div style="color:#526078">${Number(t.usos)||0} asignaciones</div></div><strong style="font-size:12px;color:${i===0?'#087747':'#b42318'}">${i===0?'Se conserva':'Se elimina'}</strong></div>`).join('')}</section>`).join('')}</div><footer style="display:flex;justify-content:flex-end;gap:10px;padding:16px;border-top:1px solid #e2e8f0"><button type="button" data-cancel style="background:white;color:#111827;border:1px solid #dce3ed;border-radius:9px;padding:12px;font:inherit;cursor:pointer">Cancelar</button><button type="button" data-confirm style="background:#f51445;color:white;border:0;border-radius:9px;padding:12px;font:inherit;font-weight:600;cursor:pointer">Unificar horarios</button></footer></div>`;
+    const finish = value => { dialog.close(); dialog.remove(); style.remove(); resolve(value); };
+    dialog.querySelector('[data-cancel]').onclick = () => finish(false);
+    dialog.querySelector('[data-confirm]').onclick = () => finish(true);
+    dialog.addEventListener('cancel', e => { e.preventDefault(); finish(false); });
+    document.head.append(style); document.body.append(dialog); dialog.showModal();
+    dialog.querySelector('[data-cancel]').focus();
+  });
+}
 async function unificarTurnosDuplicados() {
-  const items = window.AutoservicioHorariosConfig?.cargar?.(sectorActual) || [];
-  const grupos = new Map();
-  for (const t of items) {
-    const clave = [t.tipo,t.inicio,t.fin,t.tipo === "cortado" ? t.inicio2 : "",t.tipo === "cortado" ? t.fin2 : ""].join("|");
-    grupos.set(clave, (grupos.get(clave) || 0) + 1);
-  }
-  const repetidos = [...grupos.values()].reduce((n,c) => n + Math.max(0,c-1),0);
-  if (!repetidos) return mensajeConfig("horariosConfigMensaje", "No hay horarios duplicados en este sector.");
-  if (!confirm(`Se unificarán ${repetidos} horarios duplicados de este sector. Las asignaciones pasarán al horario más utilizado y adoptarán su color. ¿Continuar?`)) return;
+  const sector = sectorActual;
   const boton = $("btnHorariosUnificarDuplicados");
   if (boton) boton.disabled = true;
   try {
+    const items = await window.AutoservicioHorariosConfig.cargarRemoto(sector, true);
+    const grupos = new Map();
+    for (const t of items) {
+      const clave = [t.tipo,t.inicio,t.fin,t.tipo === "cortado" ? t.inicio2 : "",t.tipo === "cortado" ? t.fin2 : ""].join("|");
+      if (!grupos.has(clave)) grupos.set(clave, []);
+      grupos.get(clave).push(t);
+    }
+    const duplicados = [...grupos.values()].filter(g => g.length > 1).map(g => g.sort((a,b)=>(b.usos||0)-(a.usos||0)||a.id.localeCompare(b.id)));
+    const repetidos = duplicados.reduce((n,g)=>n+g.length-1,0);
+    if (!repetidos) return mensajeConfig("horariosConfigMensaje", "No hay horarios duplicados en este sector.");
+    if (!(await confirmarUnificacionHorarios(duplicados,repetidos,sector))) return;
+    if (sector !== sectorActual) return;
     const base = window.API_BASE_URL || window.AutoservicioConfig?.API_BASE_URL;
     const r = await fetch(`${base}/horarios/turnos/unificar-duplicados`, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sector: sectorActual })
+      body: JSON.stringify({ sector })
     });
     const data = await r.json().catch(() => ({}));
     if (!r.ok || !data.ok) throw new Error(data.mensaje || "No se pudieron unificar los horarios.");
@@ -2034,6 +2056,19 @@ function renderListaTurnosConfig() {
       ),
     );
 }
+function mensajeTurnoConfig(texto) {
+  const modal = $("horariosTurnoModal");
+  let el = $("horariosTurnoMensaje");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "horariosTurnoMensaje";
+    el.className = "admin-message error";
+    el.setAttribute("role", "alert");
+    modal.querySelector(".modal-actions").before(el);
+  }
+  el.textContent = texto;
+  el.hidden = !texto;
+}
 async function guardarTurnoConfig() {
   const inicio = $("horariosTurnoInicio").value,
     fin = $("horariosTurnoFin").value,
@@ -2042,43 +2077,26 @@ async function guardarTurnoConfig() {
     cortado = $("horariosTurnoCortado").checked,
     inicio2 = cortado ? $("horariosTurnoInicio2").value : "",
     fin2 = cortado ? $("horariosTurnoFin2").value : "";
-  let items = window.AutoservicioHorariosConfig?.cargar?.(sectorActual) || [];
+  const sector = sectorActual;
+  let items;
+  try {
+    items = await window.AutoservicioHorariosConfig.cargarRemoto(sector, true);
+    if (sector !== sectorActual) throw new Error("El sector cambió. Volvé a abrir el horario.");
+  } catch (e) {
+    return mensajeTurnoConfig(e.message);
+  }
   if (!inicio || !fin)
-    return mensajeConfig(
-      "horariosConfigMensaje",
-      "Completá el primer tramo.",
-      "error",
-    );
+    return mensajeTurnoConfig("Completá el primer tramo.");
   if (inicio === fin)
-    return mensajeConfig(
-      "horariosConfigMensaje",
-      "El inicio y el final no pueden ser iguales.",
-      "error",
-    );
+    return mensajeTurnoConfig("El inicio y el final no pueden ser iguales.");
   if (cortado && (!inicio2 || !fin2))
-    return mensajeConfig(
-      "horariosConfigMensaje",
-      "Completá el segundo tramo.",
-      "error",
-    );
+    return mensajeTurnoConfig("Completá el segundo tramo.");
   if (cortado && inicio2 === fin2)
-    return mensajeConfig(
-      "horariosConfigMensaje",
-      "El segundo tramo no puede comenzar y terminar a la misma hora.",
-      "error",
-    );
+    return mensajeTurnoConfig("El segundo tramo no puede comenzar y terminar a la misma hora.");
   if (cortado && !(inicio < fin && fin < inicio2 && inicio2 < fin2))
-    return mensajeConfig(
-      "horariosConfigMensaje",
-      "Los tramos deben estar ordenados y separados, por ejemplo 08:00–12:00 y 16:00–20:00.",
-      "error",
-    );
+    return mensajeTurnoConfig("Los tramos deben estar ordenados y separados, por ejemplo 08:00–12:00 y 16:00–20:00.");
   if (!cortado && inicio >= fin)
-    return mensajeConfig(
-      "horariosConfigMensaje",
-      "La hora de finalización debe ser posterior al inicio.",
-      "error",
-    );
+    return mensajeTurnoConfig("La hora de finalización debe ser posterior al inicio.");
   if (
     items.some(
       (t) =>
@@ -2089,11 +2107,7 @@ async function guardarTurnoConfig() {
         t.id !== original,
     )
   )
-    return mensajeConfig(
-      "horariosConfigMensaje",
-      "Ese horario ya existe.",
-      "error",
-    );
+    return mensajeTurnoConfig("Ese horario ya existe.");
   const nuevo = {
     tipo: cortado ? "cortado" : "continuo",
     inicio,
@@ -2102,6 +2116,7 @@ async function guardarTurnoConfig() {
     fin2,
     color,
   };
+  if (original && !items.some(t => t.id === original)) return mensajeTurnoConfig("El horario ya no existe. Volvé a abrir la configuración.");
   if (original) {
     items = items.map((t) => (t.id === original ? { ...t, ...nuevo } : t));
   } else
@@ -2113,7 +2128,7 @@ async function guardarTurnoConfig() {
       ...nuevo,
     });
   try {
-    await window.AutoservicioHorariosConfig.guardar(items, sectorActual);
+    await window.AutoservicioHorariosConfig.guardar(items, sector);
     cerrarTurnoConfig();
     renderListaTurnosConfig();
     cargarTurnosConfigurados();
@@ -2123,35 +2138,35 @@ async function guardarTurnoConfig() {
       original ? "Horario actualizado." : "Horario agregado.",
     );
   } catch (e) {
-    mensajeConfig("horariosConfigMensaje", e.message, "error");
+    mensajeTurnoConfig(e.message);
   }
 }
 async function eliminarTurnoConfig() {
   const id = $("horariosTurnoOriginal").value;
-  let items = window.AutoservicioHorariosConfig?.cargar?.(sectorActual) || [];
+  const sector = sectorActual;
+  let items;
+  try {
+    items = await window.AutoservicioHorariosConfig.cargarRemoto(sector, true);
+    if (sector !== sectorActual) throw new Error("El sector cambió. Volvé a abrir el horario.");
+  } catch (e) {
+    return mensajeTurnoConfig(e.message);
+  }
   const turno = items.find((t) => t.id === id);
+  if (!turno) return mensajeTurnoConfig("El horario ya no existe.");
   if (turno?.enUso)
-    return mensajeConfig(
-      "horariosConfigMensaje",
-      "No se puede eliminar porque está asignado en el calendario.",
-      "error",
-    );
+    return mensajeTurnoConfig("No se puede eliminar porque está asignado en el calendario.");
   items = items.filter((t) => t.id !== id);
   if (!items.length)
-    return mensajeConfig(
-      "horariosConfigMensaje",
-      "Debe quedar al menos un horario.",
-      "error",
-    );
+    return mensajeTurnoConfig("Debe quedar al menos un horario.");
   try {
-    await window.AutoservicioHorariosConfig.guardar(items, sectorActual);
+    await window.AutoservicioHorariosConfig.guardar(items, sector);
     cerrarTurnoConfig();
     renderListaTurnosConfig();
     cargarTurnosConfigurados();
     renderTodo();
     mensajeConfig("horariosConfigMensaje", "Horario eliminado.");
   } catch (e) {
-    mensajeConfig("horariosConfigMensaje", e.message, "error");
+    mensajeTurnoConfig(e.message);
   }
 }
 function ordenPersonalModificado() {
