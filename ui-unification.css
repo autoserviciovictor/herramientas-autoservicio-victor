@@ -698,7 +698,6 @@ body.en-tareas[data-tareas-vista="config"] .tareas-back-topbar:not(.oculto) {
   /* FAB: esquina inferior derecha real y signo + perfectamente centrado. */
   .inventory-fab,
   .vencimientos-fab,
-  .repo-fab,
   .precios-fab,
   #btnAdminNuevoUsuario,
   #btnAdminNuevoSector {
@@ -708,7 +707,6 @@ body.en-tareas[data-tareas-vista="config"] .tareas-back-topbar:not(.oculto) {
 
   .inventory-fab > span,
   .vencimientos-fab > span,
-  .repo-fab > span,
   .precios-fab > span,
   #btnAdminNuevoUsuario > span,
   #btnAdminNuevoSector > span {

@@ -1,4 +1,4 @@
-import { autorizarRepo } from "./reposicion-permisos.js?v=1";
+import { autorizarRepo } from "./reposicion-permisos.js?v=2";
 import { API_BASE_URL } from './config.js?v=1960-d21-cierre-etapa6-010926';
 const $ = id => document.getElementById(id);
 let visible = false;

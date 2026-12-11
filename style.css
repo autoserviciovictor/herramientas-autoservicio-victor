@@ -12263,9 +12263,12 @@ body.en-anotar #pantallaAnotar {
 #pantallaAnotar .repo-pro-header h1 { margin:0; color:#fff; font-size:28px; line-height:1.1; font-weight:800; letter-spacing:-.03em; }
 #pantallaAnotar .repo-pro-header p { margin:6px 0 0; color:#fff; font-size:13px; line-height:1.4; }
 @media(max-width:900px) {
-  #pantallaAnotar .repo-pro-header { min-height:76px; padding:12px; }
+  #pantallaAnotar .repo-pro-header { flex-direction:row; align-items:center; gap:8px; min-height:0; padding:14px; margin-bottom:12px; }
+  #pantallaAnotar .repo-pro-header-title { display:flex; flex:1 1 auto; gap:10px; }
   #pantallaAnotar .repo-pro-header-icon { width:44px; height:44px; }
+  #pantallaAnotar .repo-pro-header-copy { text-align:left; }
   #pantallaAnotar .repo-pro-header h1 { font-size:22px; }
+  #pantallaAnotar .repo-pro-header-copy > p { display:none; }
 }
 
 #pantallaAnotar .repo-page-actions {
@@ -12828,23 +12831,19 @@ body.en-anotar #pantallaAnotar {
 
 
   #pantallaAnotar .repo-page-actions {
-    position:absolute;
-    top:0;
-    right:0;
-    width:0;
-    height:0;
-    overflow:visible;
-    pointer-events:none;
+    display:flex;
+    flex:0 0 auto;
+    gap:0;
+    width:auto;
   }
   #pantallaAnotar .repo-header-load-btn,
 #pantallaAnotar .repo-edit-list-btn { display:none; }
-  #pantallaAnotar .repo-load-anchor { position:static; }
+  #pantallaAnotar .repo-load-anchor { position:static; width:0; }
   #pantallaAnotar .repo-load-menu { pointer-events:auto; }
   #pantallaAnotar .repo-main-column,
 #pantallaAnotar .repo-list-selector,
 #pantallaAnotar .repo-main-card,
 #pantallaAnotar .repo-side-column,
-#pantallaAnotar .repo-summary-card,
 #pantallaAnotar .repo-recent-card {
     width:100%;
     max-width:none;
@@ -12854,8 +12853,8 @@ body.en-anotar #pantallaAnotar {
     box-sizing:border-box;
   }
   #pantallaAnotar .repo-main-column { gap:10px; }
-  #pantallaAnotar .repo-list-selector { margin:0; }
-  #pantallaAnotar .repo-list-selector button { min-height:36px; font-size: 12px; }
+  #pantallaAnotar .repo-list-selector { margin:0; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; padding:6px; }
+  #pantallaAnotar .repo-list-selector button { min-height:44px; }
   #pantallaAnotar .repo-workspace { grid-template-columns:1fr; gap:10px; }
   #pantallaAnotar .repo-main-card { padding:10px; min-height:330px; border-radius:13px; }
   #pantallaAnotar .repo-search-toolbar { grid-template-columns:minmax(0,1fr) 42px; margin-bottom:10px; }
@@ -12874,9 +12873,13 @@ body.en-anotar #pantallaAnotar {
     align-items: center;
     justify-content: center;
     margin-left: auto;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    height: 30px;
     min-height: 30px;
-    padding: 0 9px;
-    font-size: 12px;
+    padding: 6px 9px;
+    font-size: 11px;
+    line-height: 1.2;
   }
 
   #pantallaAnotar .repo-product-row {
@@ -12891,27 +12894,17 @@ body.en-anotar #pantallaAnotar {
   #pantallaAnotar .repo-row-copy small { font-size: 12px; }
   #pantallaAnotar .repo-row-qty { min-width:42px; min-height:23px; padding:0 6px; font-size: 12px; }
   #pantallaAnotar .repo-confirm-check { width:29px; height:29px; }
-  #pantallaAnotar .repo-row-more { width:22px; }
+  #pantallaAnotar .repo-row-more { width:32px; min-height:44px; }
   #pantallaAnotar .repo-confirm-help { font-size: 12px; }
 
-  #pantallaAnotar .repo-side-column { grid-template-columns:1fr; gap:8px; }
-  #pantallaAnotar .repo-summary-card { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding:10px; }
-  #pantallaAnotar .repo-summary-card h2 { grid-column:1/-1; margin-bottom:0; }
-  #pantallaAnotar .repo-summary-row {
-    min-height:70px;
-    grid-template-columns:1fr;
-    place-items:center;
-    gap:3px;
-    padding:7px 4px;
-    border:1px solid #edf0f4;
-    border-radius:9px;
-    text-align:center;
-  }
-  #pantallaAnotar .repo-summary-row > span:nth-child(2) { font-size: 12px; }
-  #pantallaAnotar .repo-summary-row strong { text-align:center; font-size: 12px; }
-  #pantallaAnotar #repoSummaryUpdated { max-width:none; font-size: 12px; }
-  #pantallaAnotar .repo-recent-card { padding:10px; }
-  #pantallaAnotar .repo-recent-list { grid-template-columns:1fr 1fr; }
+  #pantallaAnotar .repo-workspace .repo-side-column { display: none !important; }
+  
+  
+  
+  
+  
+  
+
 
 
   #pantallaAnotar .repo-load-menu {
@@ -12931,13 +12924,15 @@ body.en-anotar #pantallaAnotar {
   .repo-write-dialog {
     width:100%;
     max-width:none;
-    max-height:min(82dvh,760px);
+    height:82dvh;
+    max-height:82dvh;
+    display:flex;
+    flex-direction:column;
     border-radius:18px 18px 0 0;
     border-left:0;
     border-right:0;
     border-bottom:0;
   }
-  .repo-write-dialog textarea { min-height:180px; }
   .repo-write-actions { grid-template-columns:1fr; }
   .repo-write-actions .save-btn { order:1; }
   .repo-write-actions .cancel-btn { display:none !important; }
@@ -13168,10 +13163,10 @@ body.en-anotar #pantallaAnotar {
 }
 
 @media (max-width: 900px) {
-  /* 7–8 · Safe area: el último bloque siempre queda por encima del FAB/nav. */
+  /* Espacio inferior de seguridad para la lista móvil. */
   body.en-anotar #pantallaAnotar { padding-bottom: 0 !important; }
   #pantallaAnotar .repo-pro-shell {
-    padding: var(--app-shell-mobile-top-gap, 12px) 0 calc(178px + env(safe-area-inset-bottom)) !important;
+    padding: var(--app-shell-mobile-top-gap, 12px) 0 calc(88px + env(safe-area-inset-bottom)) !important;
   }
 
   #pantallaAnotar .repo-main-card {
@@ -13185,11 +13180,11 @@ body.en-anotar #pantallaAnotar {
     grid-template-columns: minmax(0, 1fr) auto !important;
     gap: 7px !important;
   }
-  #pantallaAnotar .repo-search-box { min-height: 42px !important; }
+  #pantallaAnotar .repo-search-box { min-height: 46px !important; }
   #pantallaAnotar .repo-search-box input { font-size: 12px !important; }
   #pantallaAnotar .repo-filter-btn {
     min-width: 77px !important;
-    height: 42px !important;
+    height: 46px !important;
     padding: 0 10px !important;
     font-size: 12px !important;
   }
@@ -13198,32 +13193,16 @@ body.en-anotar #pantallaAnotar {
   #pantallaAnotar .repo-list-headline strong { font-size: 12px !important; }
   
 
-  /* Resumen móvil: tres tiles legibles sin mini-tipografía. */
-  #pantallaAnotar .repo-summary-card {
-    gap: 7px !important;
-    padding: 11px !important;
-  }
-  #pantallaAnotar .repo-summary-card h2 { font-size: 13px !important; }
-  #pantallaAnotar .repo-summary-row {
-    min-height: 76px !important;
-    gap: 4px !important;
-    padding: 8px 5px !important;
-  }
-  #pantallaAnotar .repo-summary-icon { width: 30px !important; height: 30px !important; }
-  #pantallaAnotar .repo-summary-row > span:nth-child(2) { font-size: 12px !important; }
-  #pantallaAnotar .repo-summary-row strong { font-size: 12px !important; }
-  #pantallaAnotar #repoSummaryUpdated {
-    max-width: 100% !important;
-    font-size: 12px !important;
-    line-height: 1.15 !important;
-  }
+  
+  
+  
+  
+  
+  
+  
+  
 
-  #pantallaAnotar .repo-recent-card {
-    padding: 11px !important;
-    margin-bottom: 10px !important;
-  }
-  #pantallaAnotar .repo-recent-card .repo-side-head h2 { font-size: 13px !important; }
-  #pantallaAnotar .repo-recent-list { grid-template-columns: 1fr !important; }
+
 
   /* Menú del + justo sobre el FAB, con margen suficiente. */
   #pantallaAnotar .repo-load-menu {
@@ -13242,18 +13221,24 @@ body.en-anotar #pantallaAnotar {
   #repoCargaModal .repo-help { font-size: 12px !important; }
 
   /* Escribir: panel compacto y acciones fáciles de alcanzar. */
-  .repo-write-dialog { max-height: min(84dvh, 740px) !important; scrollbar-width: none !important; }
+  .repo-write-dialog { scrollbar-width: none !important; }
+  .repo-write-head, .repo-write-actions { flex: 0 0 auto; }
+  .repo-write-head { padding: 18px 16px 14px; background: var(--pro-panel-2,#f8fafc); }
+  .repo-write-head .repo-pro-eyebrow { color: #e11d48; font-size: 12px; font-weight: 800; letter-spacing: .08em; }
   .repo-write-dialog::-webkit-scrollbar { display: none !important; }
-  .repo-write-body { padding: 13px 16px !important; }
-  .repo-write-dialog textarea { min-height: 155px !important; }
+  .repo-write-body { padding: 13px 16px !important; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: auto; }
+  .repo-write-dialog textarea { flex: 1 1 auto; min-height: 100px !important; height: auto; resize: none; border-color: #111 !important; }
+  .repo-write-dialog textarea:focus { border-color: #111 !important; box-shadow: none !important; outline: none; }
+  .repo-write-guidance { flex: 0 0 auto; padding: 12px; border: 1px solid var(--pro-border,#e3e8ef); border-radius: 12px; background: var(--pro-panel-2,#f8fafc); }
   .repo-write-actions { padding: 0 16px calc(16px + env(safe-area-inset-bottom)) !important; }
 
   /* Productos reales: mantener cantidad + check visibles con nombres largos. */
   #pantallaAnotar .repo-product-row {
-    grid-template-columns: 30px 32px minmax(0,1fr) auto 22px !important;
-    gap: 7px !important;
+    grid-template-columns: 32px 32px minmax(0,1fr) auto 32px !important;
+    gap: 6px !important;
+    min-height:64px; border-radius:12px;
   }
-  #pantallaAnotar .repo-row-copy strong { font-size: 12px !important; line-height: 1.28 !important; }
+  #pantallaAnotar .repo-row-copy strong { font-size: 14px !important; line-height: 1.35 !important; }
   #pantallaAnotar .repo-row-copy small { font-size: 12px !important; }
   #pantallaAnotar .repo-row-qty { min-width: 44px !important; font-size: 12px !important; }
   #pantallaAnotar .repo-confirm-check { width: 30px !important; height: 30px !important; }
@@ -13283,7 +13268,6 @@ body.en-anotar #pantallaAnotar {
 #pantallaAnotar .repo-list-selector,
 #pantallaAnotar .repo-main-card,
 #pantallaAnotar .repo-side-column,
-#pantallaAnotar .repo-summary-card,
 #pantallaAnotar .repo-recent-card {
     width: 100% !important;
     max-width: none !important;
@@ -13304,7 +13288,7 @@ body.en-anotar #pantallaAnotar {
     font-weight: 800 !important;
   }
   #pantallaAnotar .repo-search-box input {
-    font-size: 12.5px !important;
+    font-size: 16px !important;
   }
   #pantallaAnotar .repo-filter-btn {
     font-size: 12px !important;
@@ -13323,35 +13307,6 @@ body.en-anotar #pantallaAnotar {
   #pantallaAnotar .repo-empty-state small {
     font-size: 12px !important;
     line-height: 1.4 !important;
-  }
-
-  /* Resumen y recientes: eliminar micro-tipografía. */
-  #pantallaAnotar .repo-summary-card h2,
-#pantallaAnotar .repo-recent-card .repo-side-head h2 {
-    font-size: 14px !important;
-    line-height: 1.2 !important;
-  }
-  #pantallaAnotar .repo-summary-row > span:nth-child(2) {
-    font-size: 12px !important;
-    line-height: 1.22 !important;
-  }
-  #pantallaAnotar .repo-summary-row strong {
-    font-size: 12px !important;
-    line-height: 1.2 !important;
-  }
-  #pantallaAnotar #repoSummaryUpdated {
-    font-size: 12px !important;
-    line-height: 1.2 !important;
-  }
-  #pantallaAnotar .repo-recent-empty {
-    font-size: 12px !important;
-  }
-  #pantallaAnotar .repo-recent-item strong {
-    font-size: 12px !important;
-  }
-  #pantallaAnotar .repo-recent-item small,
-#pantallaAnotar .repo-recent-item b {
-    font-size: 12px !important;
   }
 
   /* Productos de la lista. */
@@ -13397,10 +13352,10 @@ body.en-anotar #pantallaAnotar {
 
   /* Escribir lista. */
   .repo-write-head h2 {
-    font-size: 20px !important;
+    font-size: 23px !important;
   }
   .repo-write-head p {
-    font-size: 12px !important;
+    font-size: 14px !important;
   }
   .repo-write-example,
 .repo-write-guidance {
@@ -13410,10 +13365,11 @@ body.en-anotar #pantallaAnotar {
     font-size: 12px !important;
   }
   .repo-write-dialog textarea {
-    font-size: 12.5px !important;
+    font-size: 16px !important;
   }
   .repo-write-actions button {
-    font-size: 12px !important;
+    min-height: 50px;
+    font-size: 15px !important;
   }
 }
 
@@ -13594,7 +13550,8 @@ html[data-theme="dark"] .repo-write-dialog,
 html[data-theme="dark"] .repo-confirm-card { background: var(--pro-panel) !important; border-color: var(--pro-border) !important; color: var(--pro-text) !important; }
 html[data-theme="dark"] .repo-write-head { border-color: var(--pro-border) !important; }
 html[data-theme="dark"] .repo-write-head > button { background: var(--pro-panel-2) !important; border-color: var(--pro-border) !important; color: var(--pro-muted) !important; }
-html[data-theme="dark"] .repo-write-dialog textarea:focus { border-color: var(--pro-red) !important; box-shadow: var(--ds-focus-ring) !important; }
+@media (min-width: 901px) { html[data-theme="dark"] .repo-write-dialog textarea:focus { border-color: var(--pro-red) !important; box-shadow: var(--ds-focus-ring) !important; } }
+@media (max-width: 900px) { html[data-theme="dark"] .repo-write-dialog textarea:focus { border-color: #111 !important; box-shadow: none !important; } }
 
 /* ==========================================================================
    AUTOSERVICIOAPP · D20 UI1 — Ajustes finales del App Shell
@@ -17529,7 +17486,7 @@ html[data-theme="dark"] .venc-modal-editar .venc-edit-footer {background:var(--p
 #pantallaAnotar .repo-faltante-item{border:1px solid #e2e8f0;border-radius:10px;margin:8px 0;padding:14px 12px;background:#fff}
 #pantallaAnotar .repo-faltante-item.conseguido{background:#f8fafc}
 #pantallaAnotar .repo-faltantes-ayuda p{color:#64748b;font-size:12px;line-height:1.6;margin:10px 0 0}
-@media(max-width:950px){#pantallaAnotar .repo-workspace.repo-mostrando-faltantes{grid-template-columns:minmax(0,1fr)!important}#pantallaAnotar .repo-workspace.repo-mostrando-faltantes .repo-side-column{display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-content:start;gap:12px;min-width:0}}
+@media(max-width:950px){#pantallaAnotar .repo-workspace.repo-mostrando-faltantes{grid-template-columns:minmax(0,1fr)!important}}
 @media(max-width:700px){#pantallaAnotar .repo-faltantes-form{grid-template-columns:minmax(0,1fr) 75px}#pantallaAnotar .repo-faltantes-form button{grid-column:1/-1}}
 
 /* Lista compartida: misma estructura visual que las listas personales */
@@ -17551,7 +17508,20 @@ body > #repoFaltantesModal .repo-faltantes-dialog .repo-faltantes-form{display:b
 body > #repoFaltantesModal #repoFaltantesTexto{display:block;width:100%;min-height:190px;box-sizing:border-box;border:1px solid #e2e8f0;border-radius:12px;padding:13px;font:inherit;resize:vertical;color:#0f172a}
 body > #repoFaltantesModal .repo-faltantes-dialog-foot{margin-top:14px}
 body > #repoFaltantesModal .repo-faltantes-dialog-foot button{width:100%;padding:13px}
-@media(max-width:900px){body > #repoFaltantesModal{align-items:end;padding:0}body > #repoFaltantesModal .repo-faltantes-dialog{border-radius:18px 18px 0 0;max-height:90dvh;overflow:auto}}
+@media(max-width:900px){
+  body > #repoFaltantesModal{align-items:end;padding:0}
+  body > #repoFaltantesModal .repo-faltantes-dialog{border-radius:18px 18px 0 0;height:82dvh;max-height:82dvh;box-sizing:border-box;display:flex;flex-direction:column;overflow:auto}
+  body > #repoFaltantesModal .repo-faltantes-dialog-head{flex:0 0 auto;padding:0 0 14px;border-bottom:1px solid #e3e8ef}
+  body > #repoFaltantesModal .repo-faltantes-dialog-head h2{font-size:23px}
+  body > #repoFaltantesModal .repo-faltantes-dialog-head p{font-size:14px}
+  body > #repoFaltantesModal .repo-faltantes-dialog-head small{font-size:12px;color:#e11d48;font-weight:800;letter-spacing:.08em}
+  body > #repoFaltantesModal .repo-faltantes-dialog .repo-faltantes-form{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:auto}
+  body > #repoFaltantesModal #repoFaltantesTexto{flex:1 1 auto;min-height:100px;height:auto;resize:none;font-size:16px;line-height:1.55;border-color:#111!important}
+  body > #repoFaltantesModal #repoFaltantesTexto:focus{border-color:#111!important;box-shadow:none!important;outline:none}
+  body > #repoFaltantesModal .repo-faltantes-indicaciones,body > #repoFaltantesModal .repo-faltantes-dialog-foot{flex:0 0 auto}
+  body > #repoFaltantesModal .repo-faltantes-indicaciones{padding:12px;border:1px solid #e3e8ef;border-radius:12px;background:#f8fafc}
+  body > #repoFaltantesModal .repo-faltantes-dialog-foot button{font-size:15px;min-height:50px!important}
+}
 
 /* Unificar la presentación de Faltantes con Lista 1 y Lista 2 */
 #pantallaAnotar .repo-faltantes-panel.repo-main-card{min-height:350px!important;padding:14px!important}
@@ -17564,54 +17534,13 @@ body > #repoFaltantesModal .repo-faltantes-dialog-foot button{width:100%;padding
 @media(max-width:900px){
 #pantallaAnotar .repo-faltantes-panel.repo-main-card{min-height:0!important;padding:10px!important}
 #pantallaAnotar .repo-faltantes-panel .repo-products-list.vacio{min-height:225px!important}
-#pantallaAnotar .repo-workspace.repo-mostrando-faltantes .repo-faltantes-resumen.repo-summary-card{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;padding:10px!important}
-#pantallaAnotar .repo-workspace.repo-mostrando-faltantes .repo-faltantes-resumen.repo-summary-card h2{grid-column:1/-1!important}
-#pantallaAnotar .repo-workspace.repo-mostrando-faltantes .repo-faltantes-resumen.repo-summary-card .repo-summary-row{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;min-width:0!important;gap:4px!important}
-#pantallaAnotar .repo-workspace.repo-mostrando-faltantes .repo-faltantes-resumen.repo-summary-card .repo-summary-row>span:nth-child(2){overflow-wrap:anywhere}
+
+
+
+
 }
 
-/* Unificar el resumen de Faltantes con Lista 1 y Lista 2 en móviles. */
-@media (max-width: 700px) {
-  #pantallaAnotar .repo-workspace.repo-mostrando-faltantes .repo-side-column {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 8px !important;
-  }
-  #pantallaAnotar .repo-workspace.repo-mostrando-faltantes .repo-faltantes-resumen.repo-summary-card {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 7px !important;
-    padding: 11px !important;
-    width: 100% !important;
-    min-width: 0 !important;
-  }
-  #pantallaAnotar .repo-workspace.repo-mostrando-faltantes .repo-faltantes-resumen.repo-summary-card h2 {
-    grid-column: 1 / -1 !important;
-    margin-bottom: 0 !important;
-  }
-  #pantallaAnotar .repo-workspace.repo-mostrando-faltantes .repo-faltantes-resumen.repo-summary-card .repo-summary-row {
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: center !important;
-    align-items: center !important;
-    min-height: 76px !important;
-    padding: 8px 4px !important;
-    gap: 4px !important;
-    text-align: center !important;
-    border: 1px solid #edf0f4 !important;
-    border-radius: 9px !important;
-    min-width: 0 !important;
-  }
-  #pantallaAnotar .repo-workspace.repo-mostrando-faltantes .repo-faltantes-resumen.repo-summary-card .repo-summary-row > span:nth-child(2) {
-    font-size: 11px !important;
-    line-height: 1.25 !important;
-    overflow-wrap: break-word !important;
-  }
-  #pantallaAnotar .repo-workspace.repo-mostrando-faltantes .repo-faltantes-resumen.repo-summary-card .repo-summary-row strong {
-    font-size: 12px !important;
-    text-align: center !important;
-  }
-}
+
 
 /* En Faltantes se muestra únicamente el listado: sin resumen ni tarjeta informativa. */
 #pantallaAnotar .repo-workspace.repo-mostrando-faltantes { grid-template-columns: minmax(0, 1fr) !important; }
@@ -17646,51 +17575,17 @@ body > #repoFaltantesModal .repo-faltantes-dialog-foot button{width:100%;padding
 }
 @media (max-width: 950px) {
   #pantallaAnotar .repo-workspace.repo-mostrando-faltantes { grid-template-columns: minmax(0,1fr) !important; }
-  #pantallaAnotar .repo-workspace.repo-mostrando-faltantes .repo-side-column { display: grid !important; }
+  #pantallaAnotar .repo-workspace.repo-mostrando-faltantes .repo-side-column { display: none !important; }
 }
-@media (max-width: 700px) {
-  #pantallaAnotar .repo-workspace.repo-mostrando-faltantes .repo-faltantes-resumen.repo-summary-card {
-    display: grid !important; grid-template-columns: repeat(3,minmax(0,1fr)) !important; gap: 7px !important;
-  }
-  #pantallaAnotar .repo-workspace.repo-mostrando-faltantes .repo-faltantes-resumen.repo-summary-card h2 { grid-column: 1 / -1; }
-  #pantallaAnotar .repo-workspace.repo-mostrando-faltantes .repo-faltantes-resumen .repo-summary-row {
-    display: flex !important; flex-direction: column !important; text-align: center !important; gap: 5px !important;
-  }
-}
+
 
 /* Faltantes móvil: mismas acciones que Lista 1 y Lista 2. */
 @media (max-width: 700px) {
   #pantallaAnotar .repo-mostrando-faltantes #repoFaltantesVacioCargar { display: none !important; }
-  #pantallaAnotar .repo-mostrando-faltantes #repoFaltantesNueva {
-    display: inline-flex !important; align-items: center; justify-content: center;
-    min-height: 30px; padding: 6px 9px; white-space: nowrap;
-    font-size: 11px; line-height: 1.2;
-  }
   #pantallaAnotar .repo-mostrando-faltantes .repo-list-headline > div { min-width: 0; }
 }
 
-/* Corrección definitiva: resumen de Faltantes en una sola fila en móvil.
-   La regla previa display:block!important anulaba el grid de tres columnas. */
-@media (max-width: 700px) {
-  #pantallaAnotar .repo-workspace.repo-mostrando-faltantes .repo-side-column .repo-faltantes-resumen.repo-summary-card:not(.oculto) {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    gap: 7px !important;
-  }
-  #pantallaAnotar .repo-workspace.repo-mostrando-faltantes .repo-side-column .repo-faltantes-resumen.repo-summary-card:not(.oculto) > h2 {
-    grid-column: 1 / -1 !important;
-  }
-  #pantallaAnotar .repo-workspace.repo-mostrando-faltantes .repo-side-column .repo-faltantes-resumen.repo-summary-card:not(.oculto) > .repo-summary-row {
-    min-width: 0 !important;
-    width: auto !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-  }
-}
+
 
 
 /* Modal de Faltantes: una sola capa fija cubre la cabecera y el contenido.
@@ -17765,7 +17660,8 @@ html[data-theme="dark"] #repoFaltantesEditar .repo-item-edit-delete-btn:hover { 
 }
 
 /* Configuración de permisos de reposición. */
-#pantallaAnotar #btnRepoPermisos[hidden] { display:none; }
+#pantallaAnotar #btnRepoPermisos[hidden] { display:none !important; }
+#pantallaAnotar #btnRepoPermisos .repo-permissions-mobile-icon { display:none; }
 #pantallaAnotar #btnRepoPermisos { background:#fff; color:#e60035; border-color:#fff; white-space:nowrap; }
 #repoPermisosDialog { width:min(740px, calc(100% - 32px)); max-height:85dvh; border:0; border-radius:20px; padding:0; overflow:hidden; background:var(--pro-surface,#fff); color:var(--pro-text,#101828); box-shadow:0 20px 70px #101a3255; }
 #repoPermisosDialog[open] { display:flex; flex-direction:column; }
@@ -17799,5 +17695,27 @@ html[data-theme="dark"] #repoFaltantesEditar .repo-item-edit-delete-btn:hover { 
 #repoPermisosDialog #repoPermisosCerrar:hover { background:#f8fafc; border-color:#a9b5c5; }
 #repoPermisosGuardar { background:#ed1744; color:white; }
 #repoPermisosGuardar:disabled { opacity:.5; }
-@media(max-width:900px) { #pantallaAnotar #btnRepoPermisos:not([hidden]) { display:inline-flex; position:absolute; right:8px; top:8px; pointer-events:auto; min-height:32px; padding:0 8px; font-size:11px; } }
-@media(max-width:600px) { #repoPermisosDialog .repo-permiso-fila { grid-template-columns:1fr; gap:10px; } }
+@media(max-width:900px) {
+  #pantallaAnotar #btnRepoPermisos:not([hidden]) { display:inline-flex; align-items:center; justify-content:center; flex:0 0 44px; width:44px; height:44px; min-height:44px; padding:0; border:1px solid #ffffff40; border-radius:12px; background:#ffffff26; color:#fff; cursor:pointer; }
+  #pantallaAnotar #btnRepoPermisos .repo-permissions-desktop-icon, #pantallaAnotar #btnRepoPermisos > span { display:none; }
+  #pantallaAnotar #btnRepoPermisos .repo-permissions-mobile-icon { display:block; width:23px; height:23px; }
+  #pantallaAnotar #btnRepoPermisos:focus-visible { outline:2px solid white; outline-offset:2px; }
+  html[data-theme="dark"] #pantallaAnotar #btnRepoPermisos:not([hidden]) { background:#ffffff26 !important; color:#fff !important; border-color:#ffffff40 !important; }
+  html[data-theme="dark"] #pantallaAnotar .repo-pro-header h1, html[data-theme="dark"] #pantallaAnotar .repo-pro-header p { color:#fff !important; }
+  #pantallaAnotar .repo-faltantes-aviso { flex-wrap:wrap; }
+}
+@media(max-width:600px) {
+  #repoPermisosDialog { width:calc(100% - 20px); max-height:calc(100dvh - 24px); }
+  #repoPermisosDialog .repo-permiso-fila { grid-template-columns:1fr; gap:6px; }
+  #repoPermisosDialog .repo-permiso-fila label { min-height:44px; justify-content:space-between; flex-direction:row-reverse; }
+  #repoPermisosDialog footer { padding:12px 16px; }
+  #repoPermisosDialog footer button { flex:1; min-height:44px; }
+}
+
+/* Aviso de permisos de listas compartidas */
+#repoAvisoPermiso { position:fixed; inset:0; margin:auto; width:min(390px,calc(100% - 32px)); max-height:calc(100dvh - 32px); overflow:auto; box-sizing:border-box; color:var(--pro-text,#101828); }
+#repoAvisoPermiso::backdrop { background:#101a328c; backdrop-filter:blur(3px); }
+#repoAvisoPermiso .repo-confirm-icon { color:#ed1744; background:#ffe5eb; }
+#repoAvisoPermiso h2, #repoAvisoPermiso p { color:inherit; }
+#repoAvisoPermiso .repo-confirm-actions { grid-template-columns:1fr; }
+#repoAvisoPermiso .danger-btn { background:#ed1744; color:#fff; }

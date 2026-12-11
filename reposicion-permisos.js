@@ -8,9 +8,22 @@ async function api(suffix='', options={}) {
   if (!r.ok || !d.ok) throw Error(d.mensaje || 'No se pudieron consultar los permisos.');
   return d;
 }
+function mostrarAvisoPermiso(titulo, mensaje) {
+  const dialog = $('repoAvisoPermiso');
+  $('repoAvisoPermisoTitulo').textContent = titulo;
+  $('repoAvisoPermisoTexto').textContent = mensaje;
+  if (!dialog.open) dialog.showModal();
+}
 export async function autorizarRepo(accion) {
-  try { if ((await api()).permisos[accion]) return true; alert('No tenés permiso para realizar esta acción.'); }
-  catch(e) { alert('No se pudieron verificar los permisos. Comprobá la conexión y la actualización del servidor.'); }
+  try {
+    if ((await api()).permisos[accion]) return true;
+  } catch (error) {
+    mostrarAvisoPermiso('No se pudieron verificar los permisos', 'Comprobá la conexión al servidor e intentá nuevamente.');
+    return false;
+  }
+  mostrarAvisoPermiso('Permiso requerido', accion === 'reiniciar'
+    ? 'No tenés permiso para empezar una nueva lista compartida. Solicitá autorización a Administración.'
+    : 'No tenés permiso para eliminar productos de una lista compartida. Solicitá autorización a Administración.');
   return false;
 }
 function iniciar() {

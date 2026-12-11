@@ -131,7 +131,6 @@ body.precio-scan-open {
 
   .inventory-fab,
   .vencimientos-fab,
-  .repo-fab,
   .precios-fab {
     position: fixed !important;
     z-index: var(--app-z-fab) !important;
@@ -163,7 +162,6 @@ body.precio-scan-open {
 
   .inventory-fab > span,
   .vencimientos-fab > span,
-  .repo-fab > span,
   .precios-fab > span {
     position: absolute !important;
     inset: 0 !important;
@@ -182,14 +180,12 @@ body.precio-scan-open {
 
   .inventory-fab:active,
   .vencimientos-fab:active,
-  .repo-fab:active,
   .precios-fab:active {
     transform: scale(.96) !important;
   }
 
   .inventory-fab:focus-visible,
   .vencimientos-fab:focus-visible,
-  .repo-fab:focus-visible,
   .precios-fab:focus-visible {
     outline: 3px solid rgba(239, 57, 63, .24) !important;
     outline-offset: 4px !important;
@@ -197,7 +193,6 @@ body.precio-scan-open {
 
   .inventory-fab.oculto,
   .vencimientos-fab.oculto,
-  .repo-fab.oculto,
   .precios-fab.oculto {
     display: none !important;
   }
@@ -206,16 +201,6 @@ body.precio-scan-open {
 
   #userDropdown.pro-mobile-drawer {
     z-index: var(--app-z-drawer) !important;
-  }
-
-  /* Entrega 2 fix 3 · Mi lista
-     FAB y selector viven portalizados en <body> y por encima de cualquier
-     tarjeta, navegación o stacking-context heredado del módulo. */
-  body[data-screen="anotar"] #repoFab,
-  body.en-anotar #repoFab {
-    z-index: 22040 !important;
-    pointer-events: auto !important;
-    isolation: isolate;
   }
 
   #repoMobileLoadMenu.repo-mobile-load-sheet {

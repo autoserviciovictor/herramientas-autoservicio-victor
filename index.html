@@ -34,14 +34,14 @@
       rel="stylesheet"
       href="design-tokens.css?v=1960-d21-cierre-etapa6-010926"
     />
-    <link rel="stylesheet" href="style.css?v=repo-permisos-switch-20261211" />
+    <link rel="stylesheet" href="style.css?v=repo-mobile-write-design-20261211" />
     <link
       rel="stylesheet"
-      href="design-components.css?v=1960-d21-cierre-etapa6-010926"
+      href="design-components.css?v=repo-mobile-load-font-20261211"
     />
     <link
       rel="stylesheet"
-      href="app-shell.css?v=1960-d21-cierre-etapa6-010926"
+      href="app-shell.css?v=repo-fab-unificado-20261211"
     />
     <link
       rel="stylesheet"
@@ -78,9 +78,9 @@
     />
     <link
       rel="stylesheet"
-      href="ui-unification.css?v=1960-d21-cierre-etapa6-010926"
+      href="ui-unification.css?v=repo-mobile-20261211"
     />
-    <link rel="stylesheet" href="lotes.css?v=lotes-alertas-180926" />
+    <link rel="stylesheet" href="lotes.css?v=repo-fab-unificado-20261211" />
     <style>
       .horarios-selector-overlay {
         position: fixed;
@@ -4926,7 +4926,7 @@
 
       <main id="pantallaAnotar" class="pantalla reposicion-screen">
         <div class="repo-pro-shell">
-          <header class="repo-pro-header mobile-page-title-block">
+          <header class="repo-pro-header">
             <div class="repo-pro-header-title">
               <span class="repo-pro-header-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-box"></use></svg></span>
               <div class="repo-pro-header-copy">
@@ -4935,8 +4935,9 @@
               </div>
             </div>
             <div class="repo-page-actions">
-              <button id="btnRepoPermisos" class="repo-edit-list-btn" type="button" hidden>
-                <svg class="app-icon" aria-hidden="true"><use href="#icon-shield"></use></svg><span>Permisos de lista</span>
+
+              <button id="btnRepoPermisos" class="repo-edit-list-btn" type="button" aria-label="Permisos de lista" title="Permisos de lista" hidden>
+                <svg class="app-icon repo-permissions-desktop-icon" aria-hidden="true"><use href="#icon-shield"></use></svg><svg class="app-icon repo-permissions-mobile-icon" aria-hidden="true"><use href="#icon-settings"></use></svg><span>Permisos de lista</span>
               </button>
               <button
                 id="btnRepoNuevaListaDesktop"
@@ -5140,9 +5141,9 @@
                     ></textarea>
                     <div class="repo-faltantes-indicaciones">
                       <strong>Indicaciones</strong>
-                      <p>✓ Cada línea debe contener producto y cantidad.</p>
+                      <p>✓ Escribí primero la cantidad y después el producto.</p>
                       <p>✓ La cantidad debe ser un número.</p>
-                      <p>✓ Ejemplo válido: Arroz 1kg 2</p>
+                      <p>✓ Ejemplo válido: 2 Arroz 1kg</p>
                     </div>
                     <div class="repo-faltantes-dialog-foot">
                       <button type="submit">+ Agregar a mi lista</button>
@@ -5311,6 +5312,8 @@
         </div>
       </main>
 
+
+
       <button
         id="repoFab"
         class="repo-fab oculto"
@@ -5320,7 +5323,7 @@
         aria-expanded="false"
         title="Cargar productos"
       >
-        <span aria-hidden="true">+</span>
+        +
       </button>
 
       <div
@@ -5581,9 +5584,9 @@
             ></textarea>
             <div class="repo-write-guidance">
               <strong>Indicaciones</strong>
-              <span><i>✓</i>Cada línea debe contener producto y cantidad.</span>
+              <span><i>✓</i>Escribí primero la cantidad y después el producto.</span>
               <span><i>✓</i>La cantidad debe ser un número.</span>
-              <span><i>✓</i>Ejemplo válido: Arroz 1kg 2</span>
+              <span><i>✓</i>Ejemplo válido: 2 Arroz 1kg</span>
             </div>
           </div>
           <footer class="repo-write-actions">
@@ -11129,7 +11132,7 @@
     ></script>
     <script
       type="module"
-      src="./reposicion-faltantes.js?v=repo-permisos-20261211"
+      src="./reposicion-faltantes.js?v=repo-aviso-permiso-20261211"
     ></script>
     <script
       type="module"
@@ -11410,6 +11413,12 @@
         </form>
       </section>
     </div>
+  <dialog id="repoAvisoPermiso" class="repo-confirm-card" role="alertdialog" aria-labelledby="repoAvisoPermisoTitulo" aria-describedby="repoAvisoPermisoTexto">
+    <div class="repo-confirm-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-shield"></use></svg></div>
+    <h2 id="repoAvisoPermisoTitulo">Permiso requerido</h2>
+    <p id="repoAvisoPermisoTexto"></p>
+    <form method="dialog" class="repo-confirm-actions"><button class="danger-btn" type="submit" autofocus>Entendido</button></form>
+  </dialog>
   <dialog id="repoPermisosDialog" aria-labelledby="repoPermisosTitulo">
   <header class="repo-permisos-hero">
     <span class="repo-permisos-icon"><svg class="app-icon" aria-hidden="true"><use href="#icon-shield"></use></svg></span>
