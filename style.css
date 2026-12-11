@@ -17778,16 +17778,26 @@ html[data-theme="dark"] #repoFaltantesEditar .repo-item-edit-delete-btn:hover { 
 .repo-permisos-icon svg { width:32px; height:32px; }
 #repoPermisosDialog h2 { margin:0 0 6px; font-size:27px; color:white; }
 .repo-permisos-hero p { font-size:13px; margin:0; color:white; }
-.repo-permisos-hero form { margin-left:auto; align-self:flex-start; flex:none; }
-.repo-permisos-hero button { border:0; background:transparent; color:white; font-size:26px; line-height:1; padding:6px; cursor:pointer; }
 .repo-permisos-body { padding:20px 28px; overflow:auto; min-height:0; }
 #repoPermisosEstado { font-size:13px; margin:0 0 14px; }
 @media(max-width:600px) { .repo-permisos-hero { padding:16px; gap:12px; } .repo-permisos-icon { width:44px; height:44px; } #repoPermisosDialog h2 { font-size:21px; } .repo-permisos-body { padding:16px; } }
-.repo-permiso-fila { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; align-items:center; padding:14px 0; border-bottom:1px solid var(--pro-border,#e3e8ef); font-size:13px; }
-.repo-permiso-fila label { display:flex; align-items:center; gap:6px; }
-.repo-permiso-fila input { accent-color:#ed1744; }
+#repoPermisosUsuarios { display:grid; gap:8px; }
+#repoPermisosDialog .repo-permiso-fila { display:grid; grid-template-columns:minmax(100px,1fr) minmax(0,1.2fr) minmax(0,1.2fr); gap:12px; align-items:center; padding:14px 12px; border:1px solid var(--pro-border,#e3e8ef); border-radius:12px; font-size:13px; background:var(--pro-surface,#fff); }
+#repoPermisosDialog .repo-permiso-fila strong { overflow-wrap:anywhere; font-weight:700; }
+#repoPermisosDialog .repo-permiso-fila label { display:flex; align-items:center; gap:8px; cursor:pointer; line-height:1.35; }
+#repoPermisosDialog .repo-permiso-fila input { appearance:none; -webkit-appearance:none; position:relative; display:inline-block; width:36px; height:22px; min-width:36px; flex:none; margin:0; padding:0; border:1px solid #a9b5c5; border-radius:999px; background:#cbd5e1; cursor:pointer; transition:background .16s,border-color .16s; }
+#repoPermisosDialog .repo-permiso-fila input::before { content:""; position:absolute; width:16px; height:16px; top:2px; left:2px; border-radius:50%; background:#fff; box-shadow:0 1px 3px #0003; transition:transform .16s; }
+#repoPermisosDialog .repo-permiso-fila input:checked { background:#ed1744; border-color:#ed1744; }
+#repoPermisosDialog .repo-permiso-fila input:checked::before { transform:translateX(14px); }
+#repoPermisosDialog .repo-permiso-fila input:focus-visible { outline:2px solid #ed1744; outline-offset:3px; }
+#repoPermisosDialog .repo-permiso-fila input:disabled { background:#64748b; border-color:#64748b; cursor:not-allowed; }
+#repoPermisosDialog .repo-permiso-fila label:has(input:disabled) { cursor:default; }
+@media(prefers-reduced-motion:reduce) { #repoPermisosDialog .repo-permiso-fila input, #repoPermisosDialog .repo-permiso-fila input::before { transition:none; } }
 #repoPermisosDialog footer { display:flex; justify-content:flex-end; gap:10px; flex:none; padding:14px 28px; border-top:1px solid var(--pro-border,#e3e8ef); }
 #repoPermisosDialog footer button { border:1px solid var(--pro-border,#e3e8ef); border-radius:9px; padding:10px 16px; cursor:pointer; }
+#repoPermisosDialog #repoPermisosCerrar { background:#fff; color:#344054; border-color:#d8e0eb; font-weight:600; }
+#repoPermisosDialog #repoPermisosCerrar:hover { background:#f8fafc; border-color:#a9b5c5; }
 #repoPermisosGuardar { background:#ed1744; color:white; }
 #repoPermisosGuardar:disabled { opacity:.5; }
-@media(max-width:900px) { #pantallaAnotar #btnRepoPermisos:not([hidden]) { display:inline-flex; position:absolute; right:8px; top:8px; pointer-events:auto; min-height:32px; padding:0 8px; font-size:11px; } .repo-permiso-fila { grid-template-columns:1fr; gap:6px; } }
+@media(max-width:900px) { #pantallaAnotar #btnRepoPermisos:not([hidden]) { display:inline-flex; position:absolute; right:8px; top:8px; pointer-events:auto; min-height:32px; padding:0 8px; font-size:11px; } }
+@media(max-width:600px) { #repoPermisosDialog .repo-permiso-fila { grid-template-columns:1fr; gap:10px; } }

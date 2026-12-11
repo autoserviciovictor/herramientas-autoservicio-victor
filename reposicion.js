@@ -1,4 +1,3 @@
-import { autorizarRepo } from "./reposicion-permisos.js?v=1";
 import { API_BASE_URL } from "./config.js?v=1960-d21-cierre-etapa6-010926";
 import { iniciarScanner, detenerScanner } from "./scanner.js?v=1990-ios-scan-zoom-280926";
 import {
@@ -471,7 +470,6 @@ async function guardarEditorProductoLista() {
 }
 
 async function eliminarDesdeEditorProductoLista() {
-  if (!await autorizarRepo("eliminar")) return;
   const registro = registroEdicionLista();
   if (!registro || operacionEnCurso) return;
   const confirmar = await window.AutoservicioDialog?.confirm?.({
@@ -1156,7 +1154,6 @@ function ocultarToast() {
 
 async function abrirModalNuevaLista() {
   if (faltantesSeleccionada()) return window.RepoFaltantes.empezarNuevaLista();
-  if (!await autorizarRepo("reiniciar")) return;
   if (operacionEnCurso || !registros.length) return;
   const modal = $("repoNuevaListaModal");
   if (!modal) return confirmarNuevaLista();

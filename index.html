@@ -34,7 +34,7 @@
       rel="stylesheet"
       href="design-tokens.css?v=1960-d21-cierre-etapa6-010926"
     />
-    <link rel="stylesheet" href="style.css?v=repo-permisos-hero-20261211" />
+    <link rel="stylesheet" href="style.css?v=repo-permisos-switch-20261211" />
     <link
       rel="stylesheet"
       href="design-components.css?v=1960-d21-cierre-etapa6-010926"
@@ -11133,7 +11133,7 @@
     ></script>
     <script
       type="module"
-      src="./app.js?v=repo-permisos-20261211"
+      src="./app.js?v=repo-permisos-compartidas-20261211"
     ></script>
     <script type="module" src="./lotes.js?v=lotes-alertas-180926"></script>
     <script
@@ -11414,14 +11414,13 @@
   <header class="repo-permisos-hero">
     <span class="repo-permisos-icon"><svg class="app-icon" aria-hidden="true"><use href="#icon-shield"></use></svg></span>
     <div><h2 id="repoPermisosTitulo">Permisos de lista</h2>
-    <p>Configurá quién puede eliminar productos o empezar una nueva lista. Se aplica a las cuatro listas.</p></div>
-    <form method="dialog"><button type="submit" aria-label="Cerrar permisos">×</button></form>
+    <p>Configurá quién puede eliminar productos o empezar una nueva lista. Se aplica únicamente a Faltantes y Green, las listas compartidas.</p></div>
   </header>
   <div class="repo-permisos-body">
     <div id="repoPermisosEstado" role="status"></div>
     <div id="repoPermisosUsuarios"></div>
   </div>
-  <footer><button type="button" id="repoPermisosCerrar">Cerrar</button><button type="button" id="repoPermisosGuardar" disabled>Guardar permisos</button></footer>
+  <footer><button type="button" id="repoPermisosCerrar">Cancelar</button><button type="button" id="repoPermisosGuardar" disabled>Guardar permisos</button></footer>
 </dialog>
 </body>
 </html>

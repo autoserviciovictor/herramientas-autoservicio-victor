@@ -7865,7 +7865,7 @@ app.patch("/reposicion", requerirAlgunModulo("anotar"), async (req, res) => {
   }
 });
 
-app.delete("/reposicion/:id", requerirAlgunModulo("anotar"), exigirPermisoRepo("eliminar"), async (req, res) => {
+app.delete("/reposicion/:id", requerirAlgunModulo("anotar"), async (req, res) => {
   try {
     const usuario = normalizarUsuario(req.usuario.usuario),
       numeroLista = normalizarNumeroLista(req.query.lista),
@@ -7899,7 +7899,7 @@ app.delete("/reposicion/:id", requerirAlgunModulo("anotar"), exigirPermisoRepo("
   }
 });
 
-app.delete("/reposicion", requerirAlgunModulo("anotar"), exigirPermisoRepo("reiniciar"), async (req, res) => {
+app.delete("/reposicion", requerirAlgunModulo("anotar"), async (req, res) => {
   try {
     const usuario = normalizarUsuario(req.usuario.usuario),
       numeroLista = normalizarNumeroLista(req.query.lista || req.body?.lista);
