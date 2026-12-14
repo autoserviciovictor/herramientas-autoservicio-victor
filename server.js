@@ -7461,19 +7461,65 @@ app.delete('/proveedores/compartidos/:coleccion/registros/:id', requerirSesion, 
     res.json(resultado);
   } catch(e) { console.error('Proveedores registro DELETE:',e);res.status(400).json({ok:false,mensaje:e.message||'No se pudo eliminar'}); }
 });
-const faltantesCompartidos = require('./db-faltantes');
-app.get('/reposicion/faltantes', requerirAlgunModulo('anotar'), async (req,res) => {
+// Permisos de reposición por usuario, persistidos en PostgreSQL.
+const esAdminRepo = u => ["administrador", "administracion"].includes(u?.rol);
+let esquemaPermisosRepo;
+function asegurarPermisosRepo() {
+  return esquemaPermisosRepo ||= query(`CREATE TABLE IF NOT EXISTS replenishment_permissions (
+    usuario TEXT PRIMARY KEY, eliminar BOOLEAN NOT NULL DEFAULT FALSE,
+    reiniciar BOOLEAN NOT NULL DEFAULT FALSE
+  )`).catch(e => { esquemaPermisosRepo = null; throw e; });
+}
+async function permisosRepo(u) {
+  if (esAdminRepo(u)) return { eliminar: true, reiniciar: true };
+  await asegurarPermisosRepo();
+  const r = await query('SELECT eliminar, reiniciar FROM replenishment_permissions WHERE usuario=$1', [u.usuario]);
+  return r.rows[0] || { eliminar: false, reiniciar: false };
+}
+function exigirPermisoRepo(accion) {
+  return async (req,res,next) => {
+    try {
+      if (!(await permisosRepo(req.usuario))[accion]) return res.status(403).json({ok:false,mensaje:'No tenés permiso para realizar esta acción en reposición'});
+      next();
+    } catch(e) { res.status(503).json({ok:false,mensaje:'No se pudieron verificar los permisos de lista'}); }
+  };
+}
+app.get('/reposicion/permisos', requerirAlgunModulo('anotar'), async (req,res) => {
+  try { res.json({ok:true, permisos:await permisosRepo(req.usuario)}); }
+  catch(e) { res.status(503).json({ok:false,mensaje:'No se pudieron consultar los permisos'}); }
+});
+app.get('/reposicion/permisos/usuarios', requerirAdministrador, async (req,res) => {
+  try {
+    const usuarios = (await obtenerUsuarios()).filter(u => u.activo && (esAdminRepo(u) || u.permisos?.anotar));
+    res.json({ok:true,usuarios:await Promise.all(usuarios.map(async u => ({usuario:u.usuario,nombre:u.nombre,admin:esAdminRepo(u),...await permisosRepo(u)})))});
+  } catch(e) { res.status(503).json({ok:false,mensaje:'No se pudieron consultar los usuarios'}); }
+});
+app.put('/reposicion/permisos/usuarios', requerirAdministrador, async (req,res) => {
+  try {
+    const filas=req.body?.usuarios;
+    const validos=new Set((await obtenerUsuarios()).filter(u=>u.activo && !esAdminRepo(u) && u.permisos?.anotar).map(u=>u.usuario));
+    if (!Array.isArray(filas) || filas.some(u=>!u || !validos.has(u.usuario) || typeof u.eliminar!=='boolean' || typeof u.reiniciar!=='boolean') || new Set(filas.map(u=>u.usuario)).size!==filas.length) return res.status(400).json({ok:false,mensaje:'Permisos inválidos'});
+    await asegurarPermisosRepo();
+    await query(`INSERT INTO replenishment_permissions(usuario,eliminar,reiniciar)
+      SELECT usuario,eliminar,reiniciar FROM jsonb_to_recordset($1::jsonb) AS x(usuario text, eliminar boolean, reiniciar boolean)
+      ON CONFLICT(usuario) DO UPDATE SET eliminar=EXCLUDED.eliminar,reiniciar=EXCLUDED.reiniciar`,[JSON.stringify(filas)]);
+    res.json({ok:true});
+  } catch(e) { res.status(503).json({ok:false,mensaje:'No se pudieron guardar los permisos'}); }
+});
+const listasCompartidas = require('./db-faltantes');
+for (const [ruta, faltantesCompartidos] of [['faltantes', listasCompartidas], ['green', listasCompartidas.green]]) {
+app.get(`/reposicion/${ruta}`, requerirAlgunModulo('anotar'), async (req,res) => {
   try {res.json({ok:true,registros:await faltantesCompartidos.listar()});}
   catch(e){console.error('Faltantes GET:',e);res.status(500).json({ok:false,mensaje:'No se pudo consultar la lista compartida'});}
 });
-app.post('/reposicion/faltantes', requerirAlgunModulo('anotar'), async (req,res) => {
+app.post(`/reposicion/${ruta}`, requerirAlgunModulo('anotar'), async (req,res) => {
   const nombre=String(req.body?.nombre||'').trim().replace(/\s+/g,' ');
   const cantidad=Number(req.body?.cantidad);
   if(!nombre || nombre.length>180 || !Number.isInteger(cantidad) || cantidad<1 || cantidad>99999) return res.status(400).json({ok:false,mensaje:'Ingresá producto y cantidad válidos'});
   try {res.json({ok:true,registro:await faltantesCompartidos.agregar(nombre,cantidad,String(req.usuario?.usuario||''))});}
   catch(e){console.error('Faltantes POST:',e);res.status(500).json({ok:false,mensaje:'No se pudo agregar el faltante'});}
 });
-app.patch('/reposicion/faltantes/:id', requerirAlgunModulo('anotar'), async (req,res) => {
+app.patch(`/reposicion/${ruta}/:id`, requerirAlgunModulo('anotar'), async (req,res) => {
   const id=Number(req.params.id);
   const tieneEstado=typeof req.body?.conseguido==='boolean';
   const cantidad=Number(req.body?.cantidad);
@@ -7484,7 +7530,7 @@ app.patch('/reposicion/faltantes/:id', requerirAlgunModulo('anotar'), async (req
 });
 // Reiniciar únicamente los productos que el usuario vio al confirmar; no borrar
 // productos nuevos agregados simultáneamente desde otro dispositivo.
-app.delete('/reposicion/faltantes', requerirAlgunModulo('anotar'), async (req,res) => {
+app.delete(`/reposicion/${ruta}`, requerirAlgunModulo('anotar'), exigirPermisoRepo("reiniciar"), async (req,res) => {
   const ids = req.body?.ids;
   if (!Array.isArray(ids) || ids.length < 1 || ids.length > 5000 ||
       ids.some(id => !Number.isSafeInteger(id) || id < 1) ||
@@ -7494,12 +7540,13 @@ app.delete('/reposicion/faltantes', requerirAlgunModulo('anotar'), async (req,re
   try {res.json({ok:true,eliminados:await faltantesCompartidos.empezarNuevaLista(ids)});}
   catch(e){console.error('Faltantes reinicio DELETE:',e);res.status(500).json({ok:false,mensaje:'No se pudo empezar una nueva lista compartida'});}
 });
-app.delete('/reposicion/faltantes/:id', requerirAlgunModulo('anotar'), async (req,res) => {
+app.delete(`/reposicion/${ruta}/:id`, requerirAlgunModulo('anotar'), exigirPermisoRepo("eliminar"), async (req,res) => {
   const id=Number(req.params.id);
   if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({ok:false,mensaje:'Identificador inválido'});
   try {const registro=await faltantesCompartidos.eliminar(id);if(!registro)return res.status(404).json({ok:false,mensaje:'No encontrado'});res.json({ok:true});}
   catch(e){console.error('Faltantes DELETE:',e);res.status(500).json({ok:false,mensaje:'No se pudo eliminar el faltante'});}
 });
+}
 
 app.get("/reposicion", requerirAlgunModulo("anotar"), async (req, res) => {
   try {
