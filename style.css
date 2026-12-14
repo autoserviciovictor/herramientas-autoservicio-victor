@@ -17719,3 +17719,35 @@ html[data-theme="dark"] #repoFaltantesEditar .repo-item-edit-delete-btn:hover { 
 #repoAvisoPermiso h2, #repoAvisoPermiso p { color:inherit; }
 #repoAvisoPermiso .repo-confirm-actions { grid-template-columns:1fr; }
 #repoAvisoPermiso .danger-btn { background:#ed1744; color:#fff; }
+
+/* Reposición: editor compacto común a listas personales y compartidas. */
+:is(#repoEditarProductoModal, #repoFaltantesEditar) .repo-item-edit-modal-card {
+  width: min(420px, calc(100vw - 32px)) !important;
+  max-width: 420px !important;
+  padding: 18px !important;
+}
+:is(#repoEditarProductoModal, #repoFaltantesEditar) .inventory-edit-modal-head { margin-bottom: 12px; }
+:is(#repoEditarProductoModal, #repoFaltantesEditar) .inventory-edit-product-summary { min-height: 58px; padding: 10px; }
+:is(#repoEditarProductoModal, #repoFaltantesEditar) .repo-item-edit-quantity-grid { grid-template-columns: minmax(0, 1fr) !important; margin-top: 10px; }
+:is(#repoEditarProductoModal, #repoFaltantesEditar) .inventory-edit-stock-field { padding: 10px; }
+:is(#repoEditarProductoModal, #repoFaltantesEditar) .inventory-edit-modal-actions { display: flex !important; gap: 8px; margin-top: 12px; padding-top: 12px; }
+:is(#repoEditarProductoModal, #repoFaltantesEditar) .inventory-edit-modal-actions button { width: auto !important; min-width: 0; padding: 0 8px; min-height: 46px !important; }
+:is(#repoEditarProductoModal, #repoFaltantesEditar) .inventory-edit-modal-actions .repo-item-edit-delete-btn { flex: 1 1 0; margin: 0; font-size: 14px !important; }
+:is(#repoEditarProductoModal, #repoFaltantesEditar) .inventory-edit-modal-actions .save-btn { flex: 1.35 1 0; }
+:is(#repoEditarProductoModal, #repoFaltantesEditar) .inventory-edit-modal-actions .repo-item-edit-delete-btn[hidden] { display: none !important; }
+@media (max-width: 900px) {
+  :is(#repoEditarProductoModal, #repoFaltantesEditar) .repo-item-edit-modal-card { width: 100% !important; max-width: none !important; padding: 16px 14px max(16px, env(safe-area-inset-bottom)) !important; }
+}
+
+:is(#repoEditarProductoModal, #repoFaltantesEditar) .inventory-edit-modal-head .inventory-edit-eyebrow { font-size: 12px !important; }
+:is(#repoEditarProductoModal, #repoFaltantesEditar) .inventory-edit-modal-head h2 { font-size: 23px !important; }
+:is(#repoEditarProductoModal, #repoFaltantesEditar) .inventory-edit-modal-head p { font-size: 14px !important; line-height: 1.45; }
+:is(#repoEditarProductoModal, #repoFaltantesEditar) .inventory-edit-product-summary .inventory-edit-product-copy > small { font-size: 12px !important; }
+:is(#repoEditarProductoModal, #repoFaltantesEditar) .inventory-edit-product-summary .inventory-edit-product-copy h3 { font-size: 17px !important; overflow-wrap: anywhere; }
+:is(#repoEditarProductoModal, #repoFaltantesEditar) .inventory-edit-product-summary .inventory-edit-product-copy p { font-size: 14px !important; }
+:is(#repoEditarProductoModal, #repoFaltantesEditar) .inventory-edit-stock-label strong { font-size: 15px !important; }
+:is(#repoEditarProductoModal, #repoFaltantesEditar) .inventory-edit-stock-label span { font-size: 14px !important; }
+:is(#repoEditarProductoModal, #repoFaltantesEditar) .quantity-control input { font-size: 20px !important; }
+:is(#repoEditarProductoModal, #repoFaltantesEditar) .quantity-control button { font-size: 20px !important; }
+:is(#repoEditarProductoModal, #repoFaltantesEditar) .inventory-edit-modal-actions .save-btn { font-size: 14px !important; }
+:is(#repoEditarProductoModal, #repoFaltantesEditar) .inventory-edit-modal-actions button { white-space: normal; line-height: 1.2; }
