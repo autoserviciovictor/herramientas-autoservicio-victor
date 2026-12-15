@@ -6273,12 +6273,11 @@
                   Gestioná la rotación diaria y los responsables de limpieza.
                 </p>
               </div>
+              <article
+                id="banoTurnoActual"
+                class="bano-current-card bano-current-modern"
+              ></article>
             </header>
-
-            <article
-              id="banoTurnoActual"
-              class="bano-current-card bano-current-modern"
-            ></article>
 
             <div
               class="bano-kpi-grid"
@@ -11115,7 +11114,7 @@
     ></script>
     <link rel="stylesheet" href="./proveedores.css?v=20261126-directorio-final" />
     <link rel="stylesheet" href="./cronograma-pedidos.css?v=1" />
-    <link rel="stylesheet" href="./module-headings.css?v=20261215-horarios-controles-pc-v12" />
+    <link rel="stylesheet" href="./module-headings.css?v=20261215-nav-carga-v2" />
     <script
       src="./proveedores-sync.js?v=20261120-cuentas3-fix4"
       defer
@@ -11165,7 +11164,7 @@
 
     <script
       type="module"
-      src="./horarios.js?v=20261215-horarios-controles-pc-v12"
+      src="./horarios.js?v=20261215-nav-nitidez-v1"
     ></script>
     <div id="offlineStatus" class="offline-status oculto" role="status"></div>
 
@@ -11450,5 +11449,13 @@
   </div>
   <footer><button type="button" id="repoPermisosCerrar">Cancelar</button><button type="button" id="repoPermisosGuardar" disabled>Guardar permisos</button></footer>
 </dialog>
+<nav id="mobileNavigation" aria-label="Navegación rápida" hidden>
+<button type="button" data-mobile-destination="inicio" aria-label="Inicio"><svg class="app-icon" aria-hidden="true"><use href="#icon-home"></use></svg></button>
+<button type="button" data-mobile-destination="horarios" aria-label="Horarios"><svg class="app-icon" aria-hidden="true"><use href="#icon-clock"></use></svg></button>
+<button type="button" id="mobileNavigationLoad" aria-label="Cargar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+<button type="button" data-mobile-destination="bano" aria-label="Limpieza del baño"><svg class="app-icon" aria-hidden="true"><use href="#icon-bathroom"></use></svg></button>
+<button type="button" data-mobile-destination="precios" aria-label="Consulta de precios"><svg class="app-icon" aria-hidden="true"><use href="#icon-tag"></use></svg></button>
+</nav>
+<script defer src="./mobile-navigation.js?v=20261215-v3"></script>
 </body>
 </html>

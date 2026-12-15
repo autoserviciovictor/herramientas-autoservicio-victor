@@ -183,3 +183,101 @@ body.en-horarios.horarios-vista-calendario #pantallaHorarios #btnHorariosEditar:
 @media (max-width:900px) {
  body.en-horarios.horarios-vista-calendario #pantallaHorarios #horariosControlDeck:has(#horariosEdicionMarco.oculto) { grid-template-columns:minmax(0,1fr) 44px !important; grid-template-areas:"month month" "sector config" !important; }
 }
+
+/* Navegación flotante móvil: cápsula de cuatro accesos sin etiquetas visibles. */
+#mobileNavigation { display:none; }
+#mobileNavigation [hidden], #mobileNavigation[hidden] { display:none !important; }
+@media(max-width:900px) {
+  #mobileNavigation:not([hidden]) { position:fixed; display:flex; align-items:center; justify-content:space-evenly; gap:4px; bottom:calc(12px + env(safe-area-inset-bottom, 0px)); left:0; right:0; margin-inline:auto; transform:none; width:calc(100% - 32px); max-width:420px; box-sizing:border-box; padding:6px; min-height:60px; border:1px solid rgba(255,255,255,.8); border-radius:999px; background:rgba(255,255,255,.65); -webkit-backdrop-filter:blur(14px) saturate(140%); backdrop-filter:blur(14px) saturate(140%); box-shadow:0 6px 20px rgba(23,32,51,.12), inset 0 0 0 1px rgba(23,32,51,.06); z-index:var(--app-z-fab, 50); }
+  #mobileNavigation button { flex:1 1 0; min-width:0; display:flex; align-items:center; justify-content:center; height:46px; padding:0; border:0; background:transparent; color:#252a33; border-radius:999px; cursor:pointer; box-shadow:none; filter:none; transform:none; opacity:1; }
+  #mobileNavigation button svg { display:block; width:28px !important; height:28px !important; flex:0 0 28px; opacity:1; filter:none; transform:none; shape-rendering:geometricPrecision; stroke-width:2; }
+  #mobileNavigation button[aria-current="page"] { color:#e90039; background:rgba(255,221,230,.72); }
+  #mobileNavigation button:focus-visible { outline:2px solid #ed003b; outline-offset:2px; }
+  body.mobile-navigation-ready .pantalla.activa { padding-bottom:calc(100px + env(safe-area-inset-bottom, 0px)) !important; }
+  body.mobile-navigation-ready :is(#lotesFab,#vencimientosFab,#etiquetasFab,#preciosFab,#repoFab,#inventarioFab) { bottom:calc(86px + env(safe-area-inset-bottom, 0px)) !important; }
+  body.mobile-navigation-ready .mobile-nav-integrated { clip-path:inset(50%) !important; pointer-events:none !important; }
+  #mobileNavigation #mobileNavigationLoad:not([hidden]) { flex:0 0 46px; width:46px; height:46px; background:#ed003c; color:#fff; }
+  #mobileNavigation #mobileNavigationLoad svg { stroke-width:2.4; }
+}
+
+/* Baño: encabezado único, con estados y acciones originales. */
+html body.en-bano .app #pantallaBano #banoVistaResumen header.av-module-heading.av-module-heading.av-module-heading {
+  background:linear-gradient(110deg,#e90032 0%,#e51e47 38%,#b51238 100%) !important;
+  flex-wrap:nowrap !important;
+}
+html body.en-bano .app #pantallaBano #banoVistaResumen header.av-module-heading:has(#banoTurnoActual.is-completed) {
+  background:linear-gradient(110deg,#23845a,#19704b) !important;
+}
+html body.en-bano .app #pantallaBano #banoVistaResumen #banoTurnoActual {
+  display:flex !important; flex:0 1 55% !important; min-width:0 !important; width:55% !important;
+  align-items:center !important; justify-content:space-between !important; gap:12px !important;
+  margin:0 0 0 auto !important; padding:4px 0 4px 20px !important;
+  min-height:0 !important; height:auto !important; background:transparent !important;
+  border:0 !important; border-left:1px solid #ffffff75 !important; border-radius:0 !important;
+  box-shadow:none !important; overflow:visible !important; box-sizing:border-box;
+}
+html body.en-bano .app #pantallaBano #banoTurnoActual .bano-modern-hero-copy {flex:1 1 auto; min-width:0; overflow-wrap:anywhere;}
+html body.en-bano .app #pantallaBano #banoTurnoActual .bano-current-actions {display:flex !important; flex:0 1 auto; flex-wrap:wrap !important; align-items:center; justify-content:flex-end; gap:6px !important; min-width:0; width:auto !important;}
+html body.en-bano .app #pantallaBano #banoTurnoActual .bano-current-actions button:not([hidden]) {width:auto !important; min-width:0 !important; min-height:40px !important; height:auto !important; padding:9px 12px !important; margin:0 !important; display:inline-flex; align-items:center; justify-content:center; gap:6px; font-size:12px !important; white-space:normal !important;}
+html body.en-bano .app #pantallaBano #banoTurnoActual .bano-current-actions button svg {flex:0 0 16px; width:16px !important; height:16px !important;}
+@media(max-width:1100px) {
+  html body.en-bano .app #pantallaBano #banoVistaResumen header.av-module-heading.av-module-heading.av-module-heading {flex-wrap:wrap !important;}
+  html body.en-bano .app #pantallaBano #banoVistaResumen #banoTurnoActual {flex:1 0 100% !important; width:100% !important; margin:0 !important; padding:10px 0 0 !important; border-left:0 !important; border-top:1px solid #ffffff65 !important; gap:8px !important;}
+  html body.en-bano .app #pantallaBano #banoTurnoActual .bano-modern-hero-copy strong {font-size:20px !important;}
+  html body.en-bano .app #pantallaBano #banoTurnoActual .bano-current-actions {flex:0 1 55%;}
+  html body.en-bano .app #pantallaBano #banoTurnoActual .bano-current-actions button:not([hidden]) {font-size:13px !important; padding:8px 10px !important;}
+}
+
+/* Baño: controles legibles, sin escalado ni efectos sobre texto e iconos. */
+#pantallaBano #banoTurnoActual .bano-current-actions button:not([hidden]) {
+  font-family:inherit; font-weight:600 !important; line-height:1.3 !important;
+  letter-spacing:normal !important; text-shadow:none !important;
+  transform:none !important; filter:none !important; -webkit-font-smoothing:auto;
+}
+#pantallaBano #banoTurnoActual .bano-current-actions button svg {
+  width:20px !important; height:20px !important; flex:0 0 20px !important;
+  stroke-width:1.8; shape-rendering:geometricPrecision;
+}
+@media(max-width:900px) {
+  html body.en-bano .app #pantallaBano #banoVistaResumen #banoTurnoActual {flex-wrap:wrap !important;}
+  html body.en-bano .app #pantallaBano #banoTurnoActual .bano-modern-hero-copy {flex:1 0 100% !important;}
+  html body.en-bano .app #pantallaBano #banoTurnoActual .bano-current-actions {flex:1 0 100% !important; display:flex !important; flex-wrap:nowrap !important; gap:8px !important;}
+  html body.en-bano .app #pantallaBano #banoTurnoActual .bano-current-actions button:not([hidden]) {flex:1 1 auto; min-height:44px !important; font-size:13px !important; padding:8px 10px !important;}
+  html body.en-bano .app #pantallaBano #banoTurnoActual #btnConfirmarBano:not([hidden]) {flex:0 0 44px; min-width:44px !important; padding:0 !important;}
+  html body.en-bano .app #pantallaBano #banoTurnoActual .bano-modern-hero-copy small {font-size:13px !important; line-height:1.4 !important;}
+  html body.en-bano .app #pantallaBano #banoTurnoActual .bano-modern-kicker {font-size:11px !important; letter-spacing:.5px !important;}
+}
+
+/* Historial de baño: tarjetas móviles compactas; conserva las acciones originales. */
+@media (max-width: 620px) {
+  body.en-bano #pantallaBano #banoPendientes .bano-history-row {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas: 'name date' 'responsable supervision' 'supervisor supervisor';
+    gap: 8px 10px; padding: 12px; border-radius: 14px;
+    align-items: start; background: #fff;
+  }
+  body.en-bano #pantallaBano #banoPendientes .bano-history-row > :nth-child(1) {grid-area:date; justify-self:end; align-self:center; background:#fff0f3; color:#a91235; border-radius:8px; padding:7px 9px; font-size:12px !important; font-weight:700;}
+  body.en-bano #pantallaBano #banoPendientes .bano-history-row > :nth-child(2) {grid-area:name; font-size:16px !important; overflow-wrap:anywhere;}
+  body.en-bano #pantallaBano #banoPendientes .bano-history-row > :nth-child(3) {grid-area:responsable;}
+  body.en-bano #pantallaBano #banoPendientes .bano-history-row > :nth-child(4) {grid-area:supervisor; display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:12px !important;}
+  body.en-bano #pantallaBano #banoPendientes .bano-history-row > :nth-child(5) {grid-area:supervision;}
+  body.en-bano #pantallaBano #banoPendientes .bano-history-row > :is(:nth-child(3),:nth-child(5)) {border-top:1px solid #edf0f3; padding-top:8px; gap:5px; min-width:0;}
+  body.en-bano #pantallaBano #banoPendientes .bano-history-row > :nth-child(1)::before {content:none;}
+  body.en-bano #pantallaBano #banoPendientes .bano-history-row > :nth-child(2)::before {content:'Responsable de limpieza';}
+  body.en-bano #pantallaBano #banoPendientes .bano-history-row > :nth-child(3)::before {content:'Confirmación responsable';}
+  body.en-bano #pantallaBano #banoPendientes .bano-history-row > :nth-child(5)::before {content:'Supervisión';}
+  body.en-bano #pantallaBano #banoPendientes .bano-history-row > *::before {font-size:11px !important; text-transform:none; letter-spacing:0; font-weight:600; color:#596273;}
+  body.en-bano #pantallaBano #banoPendientes :is(.bano-history-verify,.bano-history-status,.bano-history-waiting) {box-sizing:border-box; display:flex; align-items:center; justify-content:center; text-align:center; width:100%; min-width:0 !important; min-height:44px !important; padding:7px 5px !important; border-radius:9px; font-size:13px !important; font-weight:700; line-height:1.2;}
+  body.en-bano #pantallaBano #banoPendientes .bano-history-verify:not(:disabled) {background:#fff0f3; color:#a91235; border:1px solid #e7a3b3;}
+  body.en-bano #pantallaBano #banoPendientes .bano-history-verify:disabled {background:#f3f4f6; color:#687281; border:1px solid #e1e5eb; opacity:1;}
+  body.en-bano #pantallaBano #banoPendientes .bano-history-status.is-confirmed {background:#e8f6ee; color:#176744;}
+  body.en-bano #pantallaBano #banoPendientes .bano-history-row > :nth-child(4):has(.bano-history-empty) {display:none;}
+}
+
+/* El menú lateral móvil oculta también los FAB originales, incluso sin barra integrada. */
+@media (max-width:900px) {
+  body:has(#userDropdown:not(.oculto)) :is(#mobileNavigation,#lotesFab,#vencimientosFab,#etiquetasFab,#preciosFab,#repoFab,#inventarioFab) {
+    visibility:hidden !important;
+    pointer-events:none !important;
+  }
+}

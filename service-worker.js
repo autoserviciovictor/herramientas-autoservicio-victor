@@ -5,12 +5,13 @@
 // NOTIFICACIONES_PERMISO_INGRESO_010926: fuerza reinstalación del SW para refrescar notifications.js.
 // NOTIFICACIONES_ROBUSTEZ_010926: fuerza actualización del SW y refresco de assets del app shell.
 const CACHE_PREFIX = "autoservicio-v";
-const CACHE_VERSION = "autoservicio-v20261215-horarios-controles-pc-v12";
+const CACHE_VERSION = "autoservicio-v20261215-nav-carga-v2";
 const OFFLINE_DOCUMENT = "./index.html";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./module-headings.css?v=20261215-horarios-controles-pc-v12",
+  "./mobile-navigation.js?v=20261215-v3",
+  "./module-headings.css?v=20261215-nav-carga-v2",
   "./design-tokens.css?v=1960-d21-cierre-etapa6-010926",
   "./style.css?v=1980-vencimientos-fixes-240926",
   "./horarios-redesign.css?v=1983-sin-calculo-horas-250926",
@@ -43,7 +44,7 @@ const APP_SHELL = [
   "./auth.js?v=1960-d21-cierre-etapa6-010926",
   "./notifications.js?v=1976-notificaciones-vencimientos-rubros-240926",
   "./prices.js?v=1960-d21-cierre-etapa6-010926",
-  "./horarios.js?v=20261215-horarios-controles-pc-v12",
+  "./horarios.js?v=20261215-nav-nitidez-v1",
   "./api-cache.js?v=1960-d21-cierre-etapa6-010926",
   "./tareas.js?v=1960-d21-cierre-etapa6-010926",
   "./manifest.webmanifest",
