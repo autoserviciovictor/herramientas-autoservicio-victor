@@ -749,8 +749,7 @@ function actualizarAcciones() {
   const limpiar = $("horariosClearSelection");
   if (limpiar) limpiar.classList.add("oculto");
 
-  const modo = $("horariosModoEstado");
-  if (modo) modo.textContent = modoEdicion ? "Modo edición" : "Modo lectura";
+
 }
 function aplicarTurnoASeleccion(turno) {
   if (!seleccion.size || !puedeEditar() || !modoEdicion) return;
@@ -1052,13 +1051,9 @@ function crearControlesEdicionCalendario() {
   if ($("horariosEdicionMarco")) return;
   const marco = document.createElement("section");
   marco.id = "horariosEdicionMarco";
-  marco.className = "horarios-edicion-marco";
+  marco.className = "horarios-edicion-marco oculto";
   marco.innerHTML = `
     <div id="horariosConsultaAcciones" class="horarios-consulta-acciones">
-      <span class="horarios-control-icon horarios-control-icon-mode" aria-hidden="true"><svg class="app-icon"><use href="#icon-eye"></use></svg></span>
-      <div class="horarios-modo-copy">
-        <span id="horariosModoEstado">Modo lectura</span>
-      </div>
       <button id="btnHorariosEditar" type="button" class="horarios-editar-btn">
         <svg class="app-icon" aria-hidden="true"><use href="#icon-edit"></use></svg>
         <span>Editar</span>
@@ -1151,11 +1146,9 @@ function actualizarPermisos() {
   const editable = puedeEditar();
   document.body.classList.toggle("horarios-solo-lectura", !editable);
 
-  // La pantalla Calendario conserva siempre los cuatro módulos superiores.
-  // Los permisos cambian las acciones, no la estructura visual.
   $("horariosEdicionMarco")?.classList.toggle(
     "oculto",
-    vistaActual !== "equipo",
+    vistaActual !== "equipo" || !editable,
   );
   $("btnHorariosEditar")?.classList.toggle("oculto", !editable);
   $("horariosConfigControl")?.classList.toggle(
@@ -1595,7 +1588,7 @@ function renderMiHorario() {
 
   const nombreCompleto = String(usuario?.nombre || usuario?.usuario || "Usuario").trim();
   const primerNombre = nombreCompleto.split(/\s+/)[0] || "Usuario";
-  const saludo = document.querySelector("#horariosMioView .horarios-hoy-card-saludo");
+  const saludo = document.querySelector("#horariosPersonalHero .horarios-hoy-card-saludo");
   if (saludo) saludo.textContent = `Hola, ${primerNombre}`;
   if ($("miHorarioProximo"))
     $("miHorarioProximo").textContent = e ? horarioTexto : "Sin horario asignado";
@@ -1733,9 +1726,7 @@ function aplicarVistaHorarios(v) {
         : "Organizá los turnos del equipo y consultá el calendario mensual.";
   ubicarSelectorSectorSegunVista(v);
   renderSelectorSector();
-  // El cuarto módulo (Modo lectura / Modo edición) forma parte de la estructura
-  // del calendario. Los permisos solo ocultan el botón Editar.
-  $("horariosEdicionMarco")?.classList.toggle("oculto", !eq);
+  $("horariosEdicionMarco")?.classList.toggle("oculto", !eq || !puedeEditar());
   // Mis horarios y Configuración tienen composiciones propias. El deck general
   // del calendario no se reutiliza en esas vistas.
   $("horariosControlDeck")?.classList.toggle("oculto", mio || cfg);

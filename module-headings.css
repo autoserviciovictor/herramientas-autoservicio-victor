@@ -1,0 +1,166 @@
+/* Shared module banner. Home, login, dialogs and internal cards are excluded. */
+:is(html body .app :is(#pantallaAdmin,#pantallaAjustes,#pantallaAnotar,#pantallaBano,#pantallaCartelOferta,#pantallaCatalogoAdmin,#pantallaEtiquetas,#pantallaHorarios,#pantallaLotes,#pantallaPrecios,#pantallaProductos,#pantallaTareas,#pantallaVencimientos) header.av-module-heading.av-module-heading.av-module-heading, body .app .pantalla .prov-app .prov-hero, body .app .pantalla .prov-app .prov-subhead, body .app .pantalla .cr-app .cr-title, body .app .pantalla .prov-app .prov-record-hero) {
+  box-sizing:border-box; display:flex !important; align-items:center !important;
+  justify-content:flex-start !important; flex-direction:row !important; flex-wrap:wrap;
+  gap:12px !important; padding:14px 18px !important; min-height:80px !important;
+  margin:0 0 14px !important; border:0 !important; border-radius:16px !important;
+  background:linear-gradient(110deg,#e90032 0%,#e51e47 38%,#fce0e6 100%) !important;
+  color:white !important; box-shadow:0 5px 18px #b51b3020 !important;
+}
+:is(html body .app :is(#pantallaAdmin,#pantallaAjustes,#pantallaAnotar,#pantallaBano,#pantallaCartelOferta,#pantallaCatalogoAdmin,#pantallaEtiquetas,#pantallaHorarios,#pantallaLotes,#pantallaPrecios,#pantallaProductos,#pantallaTareas,#pantallaVencimientos) header.av-module-heading.av-module-heading.av-module-heading, body .app .pantalla .prov-app .prov-hero, body .app .pantalla .prov-app .prov-subhead, body .app .pantalla .cr-app .cr-title, body .app .pantalla .prov-app .prov-record-hero) :is(h1,h2) {color:white !important;font-size:28px !important;line-height:1.12 !important;margin:0 !important;font-weight:800 !important;}
+:is(html body .app :is(#pantallaAdmin,#pantallaAjustes,#pantallaAnotar,#pantallaBano,#pantallaCartelOferta,#pantallaCatalogoAdmin,#pantallaEtiquetas,#pantallaHorarios,#pantallaLotes,#pantallaPrecios,#pantallaProductos,#pantallaTareas,#pantallaVencimientos) header.av-module-heading.av-module-heading.av-module-heading, body .app .pantalla .prov-app .prov-hero, body .app .pantalla .prov-app .prov-subhead, body .app .pantalla .cr-app .cr-title, body .app .pantalla .prov-app .prov-record-hero) p {color:white !important;font-size:13px !important;line-height:1.4 !important;margin:4px 0 0 !important;}
+:is(html body .app :is(#pantallaAdmin,#pantallaAjustes,#pantallaAnotar,#pantallaBano,#pantallaCartelOferta,#pantallaCatalogoAdmin,#pantallaEtiquetas,#pantallaHorarios,#pantallaLotes,#pantallaPrecios,#pantallaProductos,#pantallaTareas,#pantallaVencimientos) header.av-module-heading.av-module-heading.av-module-heading, body .app .pantalla .prov-app .prov-hero, body .app .pantalla .prov-app .prov-subhead, body .app .pantalla .cr-app .cr-title, body .app .pantalla .prov-app .prov-record-hero) :is(.eyebrow,.etiquetas-eyebrow,.catalog-admin-kicker,.app-page-eyebrow,.inventory-page-kicker,.venc-pro-eyebrow,.precios-pro-eyebrow,.horarios-page-eyebrow,.tareas-eyebrow) {color:white !important;}
+:is(html body .app :is(#pantallaAdmin,#pantallaAjustes,#pantallaAnotar,#pantallaBano,#pantallaCartelOferta,#pantallaCatalogoAdmin,#pantallaEtiquetas,#pantallaHorarios,#pantallaLotes,#pantallaPrecios,#pantallaProductos,#pantallaTareas,#pantallaVencimientos) header.av-module-heading.av-module-heading.av-module-heading, body .app .pantalla .prov-app .prov-hero, body .app .pantalla .prov-app .prov-subhead, body .app .pantalla .cr-app .cr-title, body .app .pantalla .prov-app .prov-record-hero) :is(.av-heading-icon,.compras-title-icon,.repo-pro-header-icon,.liq-title-icon,.prov-hero-icon,.prov-subtitle-icon,.cr-title-icon,.prov-record-hero-icon,.compras-view-icon) {display:grid !important;place-items:center;flex:0 0 52px !important;width:52px !important;height:52px !important;border-radius:14px !important;background:#ffffff26 !important;color:white !important;box-shadow:none !important;}
+:is(html body .app :is(#pantallaAdmin,#pantallaAjustes,#pantallaAnotar,#pantallaBano,#pantallaCartelOferta,#pantallaCatalogoAdmin,#pantallaEtiquetas,#pantallaHorarios,#pantallaLotes,#pantallaPrecios,#pantallaProductos,#pantallaTareas,#pantallaVencimientos) header.av-module-heading.av-module-heading.av-module-heading, body .app .pantalla .prov-app .prov-hero, body .app .pantalla .prov-app .prov-subhead, body .app .pantalla .cr-app .cr-title, body .app .pantalla .prov-app .prov-record-hero) :is(.av-heading-icon,.compras-title-icon,.repo-pro-header-icon,.liq-title-icon,.prov-hero-icon,.prov-subtitle-icon,.cr-title-icon,.prov-record-hero-icon) svg {width:26px !important;height:26px !important;}
+:is(html body .app :is(#pantallaAdmin,#pantallaAjustes,#pantallaAnotar,#pantallaBano,#pantallaCartelOferta,#pantallaCatalogoAdmin,#pantallaEtiquetas,#pantallaHorarios,#pantallaLotes,#pantallaPrecios,#pantallaProductos,#pantallaTareas,#pantallaVencimientos) header.av-module-heading.av-module-heading.av-module-heading, body .app .pantalla .prov-app .prov-hero, body .app .pantalla .prov-app .prov-subhead, body .app .pantalla .cr-app .cr-title, body .app .pantalla .prov-app .prov-record-hero) > :is(button,.compras-hero-actions,.repo-page-actions,.liq-hero-actions,.catalog-admin-header-actions,.venc-pro-header-actions) {margin-left:auto;}
+:is(html body .app :is(#pantallaAdmin,#pantallaAjustes,#pantallaAnotar,#pantallaBano,#pantallaCartelOferta,#pantallaCatalogoAdmin,#pantallaEtiquetas,#pantallaHorarios,#pantallaLotes,#pantallaPrecios,#pantallaProductos,#pantallaTareas,#pantallaVencimientos) header.av-module-heading.av-module-heading.av-module-heading, body .app .pantalla .prov-app .prov-hero, body .app .pantalla .prov-app .prov-subhead, body .app .pantalla .cr-app .cr-title, body .app .pantalla .prov-app .prov-record-hero) button:not([hidden]) {background:#fff !important;color:#9e1233 !important;border:1px solid #ffffff80 !important;border-radius:24px !important;box-shadow:0 3px 9px #a1122720;}
+:is(html body .app :is(#pantallaAdmin,#pantallaAjustes,#pantallaAnotar,#pantallaBano,#pantallaCartelOferta,#pantallaCatalogoAdmin,#pantallaEtiquetas,#pantallaHorarios,#pantallaLotes,#pantallaPrecios,#pantallaProductos,#pantallaTareas,#pantallaVencimientos) header.av-module-heading.av-module-heading.av-module-heading, body .app .pantalla .prov-app .prov-hero, body .app .pantalla .prov-app .prov-subhead, body .app .pantalla .cr-app .cr-title, body .app .pantalla .prov-app .prov-record-hero) button:disabled {opacity:.55;}
+body .app #adminTab-compras.compras-mostrando-historial > .compras-hero {display:none !important;}
+/* Desktop: canonical header layout, scoped to marked headers only. */
+@media (min-width:901px) {
+html body .app :is(#pantallaAdmin,#pantallaAjustes,#pantallaAnotar,#pantallaBano,#pantallaCartelOferta,#pantallaCatalogoAdmin,#pantallaEtiquetas,#pantallaHorarios,#pantallaLotes,#pantallaPrecios,#pantallaProductos,#pantallaTareas,#pantallaVencimientos) header.av-module-heading.av-module-heading.av-module-heading { display:flex !important; flex-flow:row nowrap !important; align-items:center !important; justify-content:flex-start !important; min-height:96px !important; height:auto !important; padding:14px 18px !important; gap:12px !important; text-align:left !important; width:100% !important; max-width:none !important; }
+html body .app :is(#pantallaAdmin,#pantallaAjustes,#pantallaAnotar,#pantallaBano,#pantallaCartelOferta,#pantallaCatalogoAdmin,#pantallaEtiquetas,#pantallaHorarios,#pantallaLotes,#pantallaPrecios,#pantallaProductos,#pantallaTareas,#pantallaVencimientos) header.av-module-heading.av-module-heading.av-module-heading > div:has(:is(h1,h2)) { flex:1 1 0% !important; min-width:0 !important; width:auto !important; max-width:none !important; margin:0 !important; padding:0 !important; text-align:left !important; align-self:center !important; justify-content:flex-start !important; }
+html body .app :is(#pantallaAdmin,#pantallaAjustes,#pantallaAnotar,#pantallaBano,#pantallaCartelOferta,#pantallaCatalogoAdmin,#pantallaEtiquetas,#pantallaHorarios,#pantallaLotes,#pantallaPrecios,#pantallaProductos,#pantallaTareas,#pantallaVencimientos) header.av-module-heading.av-module-heading.av-module-heading :is(h1,h2,p,h1 span,h2 span,.eyebrow,.etiquetas-eyebrow,.catalog-admin-kicker,.app-page-eyebrow,.inventory-page-kicker,.venc-pro-eyebrow,.precios-pro-eyebrow,.horarios-page-eyebrow,.tareas-eyebrow) { color:#fff !important; text-align:left !important; opacity:1 !important; }
+html body .app :is(#pantallaAdmin,#pantallaAjustes,#pantallaAnotar,#pantallaBano,#pantallaCartelOferta,#pantallaCatalogoAdmin,#pantallaEtiquetas,#pantallaHorarios,#pantallaLotes,#pantallaPrecios,#pantallaProductos,#pantallaTareas,#pantallaVencimientos) header.av-module-heading.av-module-heading.av-module-heading > :is(button,.compras-hero-actions,.repo-page-actions,.liq-hero-actions,.catalog-admin-header-actions,.venc-pro-header-actions) { margin-left:auto !important; flex:0 0 auto !important; }
+html body .app :is(#pantallaAdmin,#pantallaAjustes,#pantallaAnotar,#pantallaBano,#pantallaCartelOferta,#pantallaCatalogoAdmin,#pantallaEtiquetas,#pantallaHorarios,#pantallaLotes,#pantallaPrecios,#pantallaProductos,#pantallaTareas,#pantallaVencimientos) header.av-module-heading.av-module-heading.av-module-heading > :is(.compras-hero-actions,.repo-page-actions,.liq-hero-actions,.catalog-admin-header-actions,.venc-pro-header-actions) { display:flex !important; align-items:center !important; justify-content:flex-end !important; gap:8px !important; width:auto !important; min-width:0 !important; }
+html body .app :is(#pantallaAdmin,#pantallaAjustes,#pantallaAnotar,#pantallaBano,#pantallaCartelOferta,#pantallaCatalogoAdmin,#pantallaEtiquetas,#pantallaHorarios,#pantallaLotes,#pantallaPrecios,#pantallaProductos,#pantallaTareas,#pantallaVencimientos) header.av-module-heading.av-module-heading.av-module-heading button:not([hidden]):not(.oculto) { width:auto !important; min-width:0 !important; max-width:none !important; height:42px !important; min-height:42px !important; max-height:42px !important; flex:0 0 auto !important; padding:0 15px !important; border:1px solid #ffffff80 !important; border-radius:24px !important; background:#fff !important; color:#9e1233 !important; box-shadow:0 3px 9px #a1122720 !important; font-size:13px !important; font-weight:800 !important; line-height:1 !important; align-items:center !important; justify-content:center !important; gap:7px !important; white-space:nowrap !important; }
+html body .app :is(#pantallaAdmin,#pantallaAjustes,#pantallaAnotar,#pantallaBano,#pantallaCartelOferta,#pantallaCatalogoAdmin,#pantallaEtiquetas,#pantallaHorarios,#pantallaLotes,#pantallaPrecios,#pantallaProductos,#pantallaTareas,#pantallaVencimientos) header.av-module-heading.av-module-heading.av-module-heading .liq-period-pill { display:flex !important; align-items:center !important; gap:8px !important; width:auto !important; min-width:0 !important; max-width:none !important; min-height:42px !important; height:auto !important; padding:6px 14px !important; margin:0 !important; border-radius:24px !important; background:#fff !important; color:#9e1233 !important; }
+html body .app :is(#pantallaAdmin,#pantallaAjustes,#pantallaAnotar,#pantallaBano,#pantallaCartelOferta,#pantallaCatalogoAdmin,#pantallaEtiquetas,#pantallaHorarios,#pantallaLotes,#pantallaPrecios,#pantallaProductos,#pantallaTareas,#pantallaVencimientos) header.av-module-heading.av-module-heading.av-module-heading .liq-period-pill :is(small,b,span) { color:#9e1233 !important; opacity:1 !important; }
+html body .app :is(#pantallaAdmin,#pantallaAjustes,#pantallaAnotar,#pantallaBano,#pantallaCartelOferta,#pantallaCatalogoAdmin,#pantallaEtiquetas,#pantallaHorarios,#pantallaLotes,#pantallaPrecios,#pantallaProductos,#pantallaTareas,#pantallaVencimientos) header.av-module-heading.av-module-heading.av-module-heading button:disabled { opacity:.55 !important; }
+}
+html body .app #pantallaAdmin #adminTab-compras.compras-mostrando-historial > header.compras-hero.av-module-heading {display:none !important;}
+
+/* Shared pill shape for header actions only, including mobile. */
+html body .app header.av-module-heading :is(#btnInventarioCargarDesktop#btnInventarioCargarDesktop,#btnLotesCargaHeader#btnLotesCargaHeader,#btnVencHistorialHeader#btnVencHistorialHeader,#btnVencCargaHeader#btnVencCargaHeader,#btnEtiquetasEscanear#btnEtiquetasEscanear,#btnPrecioCargarDesktop#btnPrecioCargarDesktop,#btnRepoPermisos#btnRepoPermisos,#btnRepoNuevaListaDesktop#btnRepoNuevaListaDesktop,#btnRepoCargar#btnRepoCargar,#catalogBtnHistorial#catalogBtnHistorial,#catalogBtnVerPublico#catalogBtnVerPublico,#comprasVerProveedores#comprasVerProveedores,#comprasVerHistorial#comprasVerHistorial,#comprasAbrirLote#comprasAbrirLote,#liqHistoryBtn#liqHistoryBtn,#liqSavePeriodBtn#liqSavePeriodBtn,#btnAdminNuevoUsuario#btnAdminNuevoUsuario,#btnAdminNuevoSector#btnAdminNuevoSector),
+html body .app .pantalla :is(.prov-hero,.prov-subhead,.cr-title,.prov-record-hero) :is(button,a[role="button"],a.prov-btn) {
+  border-radius:9999px !important;
+  background:#fff !important; color:#9e1233 !important;
+  border:1px solid #ffffff80 !important;
+  box-shadow:0 3px 9px #a1122720 !important;
+}
+
+/* Desktop: one top inset from the app content edge, not one per nested view.
+   Keep horizontal and bottom spacing, and exclude Inicio and dialogs. */
+@media (min-width:901px) {
+  html body:not(.en-inicio) .app > main.pantalla:not(#pantallaInicio):has(:is(header.av-module-heading,.prov-hero,.prov-subhead,.cr-title,.prov-record-hero)) {
+    --av-module-top-gap:26px;
+    padding-top:var(--av-module-top-gap) !important;
+    margin-top:0 !important;
+  }
+  html body:not(.en-inicio) .app > main.pantalla:not(#pantallaInicio) :is(section,div):has(:is(header.av-module-heading,.prov-hero,.prov-subhead,.cr-title,.prov-record-hero)):not(:is(header.av-module-heading,.prov-hero,.prov-subhead,.cr-title,.prov-record-hero)):not(:is(header.av-module-heading,.prov-hero,.prov-subhead,.cr-title,.prov-record-hero) *) {
+    padding-top:0 !important;
+    margin-top:0 !important;
+  }
+}
+
+/* Shared desktop clock: preserve mobile visibility and existing clock logic. */
+#appHeaderDateTime {
+  gap: 10px;
+  min-width: 214px;
+  padding: 6px 12px;
+  border: 1px solid #e8edf3;
+  border-radius: 12px;
+  background: #f8fafc;
+  box-shadow: 0 2px 6px rgba(15,23,42,.035);
+}
+#appHeaderDateTime > svg.app-icon {
+  box-sizing: content-box;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  padding: 9px;
+  border-radius: 10px;
+  background: #ffe9ee;
+  color: #ed003e;
+}
+#appHeaderDateTime > div { align-items: flex-start; gap: 2px; line-height: 1.15; }
+#appHeaderDateTime #appHeaderDate { font-size: 12px; font-weight: 500; color: #526176; white-space: nowrap; }
+#appHeaderDateTime #appHeaderTime { font-size: 23px; font-weight: 750; color: #172033; margin: 0; font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
+
+/* Mobile canonical banner: independent of legacy module layout. */
+@media (max-width:900px) {
+:is(html body .app :is(#pantallaAdmin,#pantallaAjustes,#pantallaAnotar,#pantallaBano,#pantallaCartelOferta,#pantallaCatalogoAdmin,#pantallaEtiquetas,#pantallaHorarios,#pantallaLotes,#pantallaPrecios,#pantallaProductos,#pantallaTareas,#pantallaVencimientos) header.av-module-heading.av-module-heading.av-module-heading, body .app .pantalla .prov-app .prov-hero, body .app .pantalla .prov-app .prov-subhead, body .app .pantalla .cr-app .cr-title, body .app .pantalla .prov-app .prov-record-hero) { display:flex !important; flex-flow:row nowrap !important; align-items:center !important; justify-content:flex-start !important; padding:12px !important; gap:10px !important; min-height:96px !important; height:auto !important; max-height:none !important; width:100% !important; max-width:none !important; margin:0 0 14px !important; border-radius:14px !important; background:linear-gradient(120deg,#d90032,#ef4768) !important; text-align:left !important; }
+:is(html body .app :is(#pantallaAdmin,#pantallaAjustes,#pantallaAnotar,#pantallaBano,#pantallaCartelOferta,#pantallaCatalogoAdmin,#pantallaEtiquetas,#pantallaHorarios,#pantallaLotes,#pantallaPrecios,#pantallaProductos,#pantallaTareas,#pantallaVencimientos) header.av-module-heading.av-module-heading.av-module-heading, body .app .pantalla .prov-app .prov-hero, body .app .pantalla .prov-app .prov-subhead, body .app .pantalla .cr-app .cr-title, body .app .pantalla .prov-app .prov-record-hero) > div:has(:is(h1,h2)) { display:block !important; flex:1 1 0% !important; width:auto !important; min-width:0 !important; max-width:none !important; margin:0 !important; padding:0 !important; visibility:visible !important; opacity:1 !important; text-align:left !important; }
+:is(html body .app :is(#pantallaAdmin,#pantallaAjustes,#pantallaAnotar,#pantallaBano,#pantallaCartelOferta,#pantallaCatalogoAdmin,#pantallaEtiquetas,#pantallaHorarios,#pantallaLotes,#pantallaPrecios,#pantallaProductos,#pantallaTareas,#pantallaVencimientos) header.av-module-heading.av-module-heading.av-module-heading, body .app .pantalla .prov-app .prov-hero, body .app .pantalla .prov-app .prov-subhead, body .app .pantalla .cr-app .cr-title, body .app .pantalla .prov-app .prov-record-hero) > div:has(> :is(.av-heading-icon,.compras-title-icon,.repo-pro-header-icon,.liq-title-icon,.prov-hero-icon,.prov-subtitle-icon,.cr-title-icon,.prov-record-hero-icon,.compras-view-icon)) { display:flex !important; flex-flow:row nowrap !important; align-items:center !important; gap:10px !important; }
+:is(html body .app :is(#pantallaAdmin,#pantallaAjustes,#pantallaAnotar,#pantallaBano,#pantallaCartelOferta,#pantallaCatalogoAdmin,#pantallaEtiquetas,#pantallaHorarios,#pantallaLotes,#pantallaPrecios,#pantallaProductos,#pantallaTareas,#pantallaVencimientos) header.av-module-heading.av-module-heading.av-module-heading, body .app .pantalla .prov-app .prov-hero, body .app .pantalla .prov-app .prov-subhead, body .app .pantalla .cr-app .cr-title, body .app .pantalla .prov-app .prov-record-hero) > div:has(> :is(.av-heading-icon,.compras-title-icon,.repo-pro-header-icon,.liq-title-icon,.prov-hero-icon,.prov-subtitle-icon,.cr-title-icon,.prov-record-hero-icon,.compras-view-icon)) > div { flex:1 1 0% !important; min-width:0 !important; width:auto !important; }
+:is(html body .app :is(#pantallaAdmin,#pantallaAjustes,#pantallaAnotar,#pantallaBano,#pantallaCartelOferta,#pantallaCatalogoAdmin,#pantallaEtiquetas,#pantallaHorarios,#pantallaLotes,#pantallaPrecios,#pantallaProductos,#pantallaTareas,#pantallaVencimientos) header.av-module-heading.av-module-heading.av-module-heading, body .app .pantalla .prov-app .prov-hero, body .app .pantalla .prov-app .prov-subhead, body .app .pantalla .cr-app .cr-title, body .app .pantalla .prov-app .prov-record-hero) :is(.av-heading-icon,.compras-title-icon,.repo-pro-header-icon,.liq-title-icon,.prov-hero-icon,.prov-subtitle-icon,.cr-title-icon,.prov-record-hero-icon,.compras-view-icon) { display:grid !important; place-items:center !important; width:40px !important; height:40px !important; flex:0 0 40px !important; margin:0 !important; border-radius:11px !important; }
+:is(html body .app :is(#pantallaAdmin,#pantallaAjustes,#pantallaAnotar,#pantallaBano,#pantallaCartelOferta,#pantallaCatalogoAdmin,#pantallaEtiquetas,#pantallaHorarios,#pantallaLotes,#pantallaPrecios,#pantallaProductos,#pantallaTareas,#pantallaVencimientos) header.av-module-heading.av-module-heading.av-module-heading, body .app .pantalla .prov-app .prov-hero, body .app .pantalla .prov-app .prov-subhead, body .app .pantalla .cr-app .cr-title, body .app .pantalla .prov-app .prov-record-hero) :is(.av-heading-icon,.compras-title-icon,.repo-pro-header-icon,.liq-title-icon,.prov-hero-icon,.prov-subtitle-icon,.cr-title-icon,.prov-record-hero-icon,.compras-view-icon) svg { width:22px !important; height:22px !important; }
+:is(html body .app :is(#pantallaAdmin,#pantallaAjustes,#pantallaAnotar,#pantallaBano,#pantallaCartelOferta,#pantallaCatalogoAdmin,#pantallaEtiquetas,#pantallaHorarios,#pantallaLotes,#pantallaPrecios,#pantallaProductos,#pantallaTareas,#pantallaVencimientos) header.av-module-heading.av-module-heading.av-module-heading, body .app .pantalla .prov-app .prov-hero, body .app .pantalla .prov-app .prov-subhead, body .app .pantalla .cr-app .cr-title, body .app .pantalla .prov-app .prov-record-hero) :is(h1,h2) { display:block !important; font-size:20px !important; line-height:1.15 !important; color:white !important; visibility:visible !important; opacity:1 !important; overflow-wrap:anywhere; }
+:is(html body .app :is(#pantallaAdmin,#pantallaAjustes,#pantallaAnotar,#pantallaBano,#pantallaCartelOferta,#pantallaCatalogoAdmin,#pantallaEtiquetas,#pantallaHorarios,#pantallaLotes,#pantallaPrecios,#pantallaProductos,#pantallaTareas,#pantallaVencimientos) header.av-module-heading.av-module-heading.av-module-heading, body .app .pantalla .prov-app .prov-hero, body .app .pantalla .prov-app .prov-subhead, body .app .pantalla .cr-app .cr-title, body .app .pantalla .prov-app .prov-record-hero) p { display:block !important; font-size:12px !important; line-height:1.3 !important; color:white !important; visibility:visible !important; opacity:1 !important; white-space:normal !important; }
+:is(html body .app :is(#pantallaAdmin,#pantallaAjustes,#pantallaAnotar,#pantallaBano,#pantallaCartelOferta,#pantallaCatalogoAdmin,#pantallaEtiquetas,#pantallaHorarios,#pantallaLotes,#pantallaPrecios,#pantallaProductos,#pantallaTareas,#pantallaVencimientos) header.av-module-heading.av-module-heading.av-module-heading, body .app .pantalla .prov-app .prov-hero, body .app .pantalla .prov-app .prov-subhead, body .app .pantalla .cr-app .cr-title, body .app .pantalla .prov-app .prov-record-hero) :is(.eyebrow,.etiquetas-eyebrow,.catalog-admin-kicker,.app-page-eyebrow,.inventory-page-kicker,.venc-pro-eyebrow,.precios-pro-eyebrow,.horarios-page-eyebrow,.tareas-eyebrow) { display:block !important; font-size:9px !important; line-height:1.25 !important; margin:0 0 3px !important; color:white !important; }
+html body .app #pantallaVencimientos header.av-module-heading.av-module-heading.av-module-heading > .venc-pro-header-actions,
+html body .app #pantallaLotes header.av-module-heading.av-module-heading.av-module-heading #btnLotesCargaHeader { display:none !important; }
+html body .app #pantallaAnotar header.av-module-heading.av-module-heading.av-module-heading > .repo-page-actions { flex:0 0 auto !important; width:auto !important; min-width:0 !important; margin:0 !important; }
+html body .app #pantallaAnotar header.av-module-heading.av-module-heading.av-module-heading .repo-pro-header-copy > p { display:block !important; }
+html body[data-screen="cartelOferta"] #adminHeaderBackBtn#adminHeaderBackBtn { display:none !important; }
+html body[data-screen="cartelOferta"] #brandMenuBtn#brandMenuBtn { display:grid !important; grid-column:1 !important; grid-row:1 !important; place-items:center !important; justify-self:start !important; }
+html body:not(.en-inicio) .app > main.pantalla:not(#pantallaInicio):has(:is(header.av-module-heading,.prov-hero,.prov-subhead,.cr-title,.prov-record-hero)) { padding-top:16px !important; margin-top:0 !important; }
+html body:not(.en-inicio) .app > main.pantalla:not(#pantallaInicio) :is(section,div):has(:is(header.av-module-heading,.prov-hero,.prov-subhead,.cr-title,.prov-record-hero)):not(:is(header.av-module-heading,.prov-hero,.prov-subhead,.cr-title,.prov-record-hero)):not(:is(header.av-module-heading,.prov-hero,.prov-subhead,.cr-title,.prov-record-hero) *) { padding-top:0 !important; margin-top:0 !important; }
+}
+
+/* Horarios: a single banner with an integrated daily shift, both views. */
+html body.en-horarios .app #pantallaHorarios header.av-module-heading.av-module-heading.av-module-heading > .horarios-hoy-card {
+  display:none !important;
+}
+html body.en-horarios.horarios-vista-calendario .app #pantallaHorarios header.av-module-heading.av-module-heading.av-module-heading > #horariosMiHorarioCard:not(.oculto),
+html body.en-horarios.horarios-vista-mio .app #pantallaHorarios header.av-module-heading.av-module-heading.av-module-heading > #horariosPersonalHero {
+  display:flex !important; flex:0 1 42% !important; width:42% !important; min-width:0 !important; max-width:42% !important; justify-content:space-between !important; align-items:center !important;
+  height:auto !important; min-height:0 !important; max-height:none !important; padding:4px 0 4px 24px !important;
+  margin:0 0 0 auto !important; gap:18px !important; background:transparent !important; border:0 !important;
+  border-left:1px solid #ffffff75 !important; border-radius:0 !important; box-shadow:none !important; color:#fff !important;
+  white-space:normal !important; overflow:visible !important; transform:none !important;
+}
+html body.en-horarios .app #pantallaHorarios header.av-module-heading.av-module-heading.av-module-heading > .horarios-hoy-card::before {content:none !important;}
+html body.en-horarios .app #pantallaHorarios header.av-module-heading.av-module-heading.av-module-heading .horarios-hoy-card-copy {color:#fff !important; text-align:left !important; flex:1 1 auto !important; min-width:0 !important;}
+html body.en-horarios .app #pantallaHorarios header.av-module-heading.av-module-heading.av-module-heading .horarios-hoy-card-value {font-size:25px !important; overflow-wrap:anywhere;}
+html body.en-horarios .app #pantallaHorarios header.av-module-heading.av-module-heading.av-module-heading .horarios-hoy-card-saludo {font-size:15px !important; margin-bottom:3px !important;}
+html body.en-horarios .app #pantallaHorarios header.av-module-heading.av-module-heading.av-module-heading .horarios-hoy-card-date {font-size:13px !important;}
+html body.en-horarios .app #pantallaHorarios header.av-module-heading.av-module-heading.av-module-heading .horarios-hoy-card-icon {display:none !important;}
+html body.en-horarios .app #pantallaHorarios header.av-module-heading.av-module-heading.av-module-heading .horarios-mi-horario-link {display:flex !important; align-items:center !important; gap:6px !important; background:white !important; color:#9e1233 !important; border-radius:999px !important; padding:12px 22px !important; font-size:14px !important; white-space:nowrap !important;}
+html body.en-horarios .app #pantallaHorarios header.av-module-heading.av-module-heading.av-module-heading .horarios-mi-horario-link span {color:#9e1233 !important;}
+html body.en-horarios:is(.horarios-vista-calendario,.horarios-vista-mio) .app #pantallaHorarios header.av-module-heading.av-module-heading.av-module-heading {background:linear-gradient(110deg,#e90032 0%,#e51e47 38%,#b51238 100%) !important;}
+html body.en-horarios .app #pantallaHorarios header.av-module-heading.av-module-heading.av-module-heading .horarios-hoy-card-kicker {font-size:13px !important;}
+html body.en-horarios .app #pantallaHorarios header.av-module-heading.av-module-heading.av-module-heading .horarios-hoy-card-action {flex:0 0 auto !important;}
+@media(max-width:900px) {
+ html body.en-horarios:is(.horarios-vista-calendario,.horarios-vista-mio) .app #pantallaHorarios header.av-module-heading.av-module-heading.av-module-heading {flex-wrap:wrap !important;}
+ html body.en-horarios.horarios-vista-calendario .app #pantallaHorarios header.av-module-heading.av-module-heading.av-module-heading > #horariosMiHorarioCard:not(.oculto),
+ html body.en-horarios.horarios-vista-mio .app #pantallaHorarios header.av-module-heading.av-module-heading.av-module-heading > #horariosPersonalHero {flex:1 0 100% !important; max-width:100% !important; width:100% !important; margin:0 !important; padding:10px 0 0 !important; border-left:0 !important; border-top:1px solid #ffffff65 !important; gap:8px !important; box-sizing:border-box !important;}
+ html body.en-horarios .app #pantallaHorarios header.av-module-heading.av-module-heading.av-module-heading .horarios-hoy-card-value {font-size:19px !important;}
+ html body.en-horarios .app #pantallaHorarios header.av-module-heading.av-module-heading.av-module-heading .horarios-mi-horario-link {padding:9px !important; font-size:11px !important;}
+}
+
+/* Calendario móvil: controles compactos, sin alterar permisos ni escritorio. */
+@media (max-width: 900px) {
+  body.en-horarios.horarios-vista-calendario #pantallaHorarios .horarios-content { padding-top:0 !important; gap:8px !important; }
+  body.en-horarios.horarios-vista-calendario #pantallaHorarios #horariosControlDeck { grid-template-columns:minmax(0,1fr) 44px minmax(96px,auto) !important; grid-template-areas:"month month month" "sector config edit" !important; grid-auto-rows:minmax(48px,auto) !important; gap:6px !important; }
+  body.en-horarios.horarios-vista-calendario #pantallaHorarios #horariosControlDeck > :is(.horarios-toolbar,.horarios-sector-bar,.horarios-config-control,.horarios-edicion-marco) { height:auto !important; min-height:48px !important; padding:4px 6px !important; border-radius:12px !important; }
+  body.en-horarios.horarios-vista-calendario #pantallaHorarios #horariosControlDeck .horarios-sector-bar { grid-template-columns:26px minmax(0,1fr) !important; gap:4px !important; }
+  body.en-horarios.horarios-vista-calendario #pantallaHorarios #horariosControlDeck .horarios-sector-identidad { display:none !important; }
+  body.en-horarios.horarios-vista-calendario #pantallaHorarios #horariosControlDeck .horarios-sector-selector { width:100% !important; }
+  body.en-horarios.horarios-vista-calendario #pantallaHorarios #horariosSectorSelectorButton { padding:0 18px 0 3px !important; height:38px !important; }
+  body.en-horarios.horarios-vista-calendario #pantallaHorarios #horariosSectorSelectorButton .app-icon { right:3px !important; }
+  body.en-horarios.horarios-vista-calendario #pantallaHorarios #horariosControlDeck .horarios-config-control { grid-template-columns:1fr !important; place-items:center !important; gap:0 !important; }
+  body.en-horarios.horarios-vista-calendario #pantallaHorarios #horariosControlDeck .horarios-config-copy { display:none !important; }
+  body.en-horarios.horarios-vista-calendario #pantallaHorarios #horariosControlDeck .horarios-control-icon { width:26px !important; height:26px !important; flex-basis:26px !important; }
+  body.en-horarios.horarios-vista-calendario #pantallaHorarios #horariosControlDeck .horarios-edicion-marco { padding:0 !important; }
+  body.en-horarios.horarios-vista-calendario #pantallaHorarios #horariosControlDeck .horarios-consulta-acciones { display:flex !important; justify-content:center !important; gap:4px !important; padding:4px 6px !important; }
+  body.en-horarios.horarios-vista-calendario #pantallaHorarios #btnHorariosEditar:not(.oculto) { min-width:36px !important; padding:0 7px !important; }
+  body.en-horarios.horarios-vista-calendario #pantallaHorarios #btnHorariosEditar.oculto { display:none !important; }
+  body.en-horarios.horarios-vista-calendario #pantallaHorarios #horariosControlDeck .horarios-month-nav { grid-template-columns:26px 36px minmax(60px,1fr) auto 36px !important; gap:4px !important; }
+}
+@media (max-width: 350px) {
+  body.en-horarios.horarios-vista-calendario #pantallaHorarios #horariosControlDeck { grid-template-columns:minmax(0,1fr) 44px minmax(80px,auto) !important; }
+}
+
+/* El permiso de edición determina también la distribución del calendario. */
+body.en-horarios.horarios-vista-calendario #pantallaHorarios #horariosControlDeck #horariosEdicionMarco.oculto { display:none !important; }
+body.en-horarios.horarios-vista-calendario #pantallaHorarios #horariosControlDeck #horariosEdicionMarco:not(.oculto) { background:transparent !important; border:0 !important; box-shadow:none !important; }
+body.en-horarios.horarios-vista-calendario #pantallaHorarios #horariosConsultaAcciones { display:flex !important; padding:0 !important; }
+body.en-horarios.horarios-vista-calendario #pantallaHorarios #btnHorariosEditar:not(.oculto) { width:100% !important; height:100% !important; min-height:44px !important; border-radius:12px !important; }
+@media (min-width:901px) {
+ body.en-horarios.horarios-vista-calendario #pantallaHorarios #horariosControlDeck { grid-template-columns:repeat(3,minmax(0,1fr)) minmax(90px,120px) !important; }
+ body.en-horarios.horarios-vista-calendario #pantallaHorarios #horariosControlDeck:has(#horariosEdicionMarco.oculto) { grid-template-columns:repeat(3,minmax(0,1fr)) !important; grid-template-areas:"month sector config" !important; }
+}
+@media (max-width:900px) {
+ body.en-horarios.horarios-vista-calendario #pantallaHorarios #horariosControlDeck:has(#horariosEdicionMarco.oculto) { grid-template-columns:minmax(0,1fr) 44px !important; grid-template-areas:"month month" "sector config" !important; }
+}

@@ -2181,7 +2181,8 @@
 
       <main id="pantallaProductos" class="pantalla inventory-modern-screen">
         <section class="inventory-page-shell">
-          <header class="inventory-page-header mobile-page-title-block">
+          <header class="inventory-page-header mobile-page-title-block av-module-heading">
+<span class="av-heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-box"></use></svg></span>
             <div>
               <span class="inventory-page-kicker">GESTIÓN DE STOCK</span>
               <h1>Inventario</h1>
@@ -2390,11 +2391,12 @@
         aria-labelledby="userSettingsTitle"
       >
         <div class="user-settings-shell">
-          <header class="user-settings-heading app-reference-heading">
+          <header class="user-settings-heading app-reference-heading av-module-heading">
+<span class="av-heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-settings"></use></svg></span><div class="av-heading-copy">
             <span class="app-page-eyebrow">CONFIGURACIÓN DE USUARIO</span>
             <h1 id="userSettingsTitle">Configuración</h1>
             <p>Administrá tu perfil, preferencias y seguridad del sistema.</p>
-          </header>
+          </div></header>
 
           <section
             class="user-settings-grid"
@@ -2876,7 +2878,8 @@
 
       <main id="pantallaLotes" class="pantalla lotes-screen" aria-hidden="true">
         <section class="lotes-shell">
-          <header class="lotes-header mobile-page-title-block">
+          <header class="lotes-header mobile-page-title-block av-module-heading">
+<span class="av-heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-box"></use></svg></span>
             <div>
               <span class="eyebrow">GESTIÓN DE MERCADERÍA</span>
               <h1>Control de Lotes</h1>
@@ -2976,7 +2979,8 @@
       </main>
       <main id="pantallaVencimientos" class="pantalla vencimientos-pro-screen">
         <section class="venc-pro-shell">
-          <header class="venc-pro-header mobile-page-title-block">
+          <header class="venc-pro-header mobile-page-title-block av-module-heading">
+<span class="av-heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-calendar"></use></svg></span>
             <div class="venc-pro-header-copy">
               <span class="venc-pro-eyebrow">GESTIÓN DE VENCIMIENTOS</span>
               <h1>Vencimientos</h1>
@@ -3102,14 +3106,15 @@
           class="admin-history-venc-screen oculto"
           aria-hidden="true"
         >
-          <header class="admin-history-page-heading app-reference-heading">
+          <header class="admin-history-page-heading app-reference-heading av-module-heading">
+<span class="av-heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-calendar"></use></svg></span><div class="av-heading-copy">
             <span class="app-page-eyebrow">GESTIÓN DE VENCIMIENTOS</span>
             <h1>Historial de vencimientos</h1>
             <p>
               Consultá y filtrá los movimientos realizados sobre los
               vencimientos de productos.
             </p>
-          </header>
+          </div></header>
           <section class="admin-history-filter-surface">
             <div class="admin-period-filter" role="group" aria-label="Período">
               <button
@@ -3233,7 +3238,8 @@
         aria-hidden="true"
       >
         <section class="offer-poster-shell carteles-screen">
-          <header class="offer-poster-header">
+          <header class="offer-poster-header av-module-heading">
+<span class="av-heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-tag"></use></svg></span>
             <div>
               <span class="app-page-eyebrow">VENCIMIENTOS · CARTELES</span>
               <h1>Imprimir carteles de ofertas</h1>
@@ -3979,7 +3985,8 @@
         aria-hidden="true"
       >
         <section class="etiquetas-shell">
-          <header class="etiquetas-page-header">
+          <header class="etiquetas-page-header av-module-heading">
+<span class="av-heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-tag"></use></svg></span>
             <div class="mobile-page-title-block">
               <span class="etiquetas-eyebrow">IMPRESIÓN</span>
               <h1>Etiquetas</h1>
@@ -4258,7 +4265,8 @@
           id="preciosConsultarVista"
           class="precios-vista precios-pro-shell"
         >
-          <header class="precios-pro-header mobile-page-title-block">
+          <header class="precios-pro-header mobile-page-title-block av-module-heading">
+<span class="av-heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-search"></use></svg></span>
             <div class="precios-pro-header-copy">
               <span class="precios-pro-eyebrow">CONSULTA DE PRECIOS</span>
               <h1>Consulta Precios</h1>
@@ -4481,7 +4489,8 @@
 
       <main id="pantallaHorarios" class="pantalla horarios-screen">
         <section class="horarios-shell">
-          <header class="horarios-page-header mobile-page-title-block">
+          <header class="horarios-page-header mobile-page-title-block av-module-heading">
+<span class="av-heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-clock"></use></svg></span>
             <div class="horarios-page-header-copy">
               <span class="horarios-page-eyebrow">GESTIÓN DE PERSONAL</span>
               <h1>Horarios &amp; Turnos</h1>
@@ -4489,8 +4498,6 @@
                 Organizá los turnos del equipo y consultá el calendario mensual.
               </p>
             </div>
-          </header>
-          <section class="horarios-content">
             <button
               id="horariosMiHorarioCard"
               class="horarios-mi-horario-card horarios-hoy-card horarios-hoy-card--shared"
@@ -4525,6 +4532,37 @@
                 </span>
               </span>
             </button>
+                  <section
+                    id="horariosPersonalHero" class="horarios-hoy-card horarios-hoy-card--shared"
+                    aria-label="Horario personal de hoy"
+                  >
+                    <div class="horarios-hoy-card-copy">
+                      <span class="horarios-hoy-card-saludo">Hola</span>
+                      <span class="horarios-hoy-card-kicker"
+                        >Tu horario de hoy</span
+                      >
+                      <strong
+                        id="miHorarioProximo"
+                        class="horarios-hoy-card-value"
+                        >—</strong
+                      >
+                      <small
+                        id="miHorarioProximoFecha"
+                        class="horarios-hoy-card-date"
+                        >—</small
+                      >
+                    </div>
+                    <span class="horarios-hoy-card-action" aria-hidden="true">
+                      <span class="horarios-hoy-card-icon">
+                        <svg class="app-icon">
+                          <use href="#icon-user"></use>
+                        </svg>
+                      </span>
+                    </span>
+                  </section>
+
+          </header>
+          <section class="horarios-content">
             <header class="horarios-toolbar">
               <div>
                 <h2 id="horariosTituloVista">Calendario</h2>
@@ -4613,35 +4651,6 @@
             <div id="horariosMioView" class="horarios-mio-view oculto">
               <section class="mio-panel-grid">
                 <div class="mio-panel-main">
-                  <section
-                    class="horarios-hoy-card horarios-hoy-card--shared"
-                    aria-label="Horario personal de hoy"
-                  >
-                    <div class="horarios-hoy-card-copy">
-                      <span class="horarios-hoy-card-saludo">Hola</span>
-                      <span class="horarios-hoy-card-kicker"
-                        >Tu horario de hoy</span
-                      >
-                      <strong
-                        id="miHorarioProximo"
-                        class="horarios-hoy-card-value"
-                        >—</strong
-                      >
-                      <small
-                        id="miHorarioProximoFecha"
-                        class="horarios-hoy-card-date"
-                        >—</small
-                      >
-                    </div>
-                    <span class="horarios-hoy-card-action" aria-hidden="true">
-                      <span class="horarios-hoy-card-icon">
-                        <svg class="app-icon">
-                          <use href="#icon-user"></use>
-                        </svg>
-                      </span>
-                    </span>
-                  </section>
-
                   <section
                     class="mio-month-control"
                     aria-label="Navegación por mes"
@@ -4926,7 +4935,7 @@
 
       <main id="pantallaAnotar" class="pantalla reposicion-screen">
         <div class="repo-pro-shell">
-          <header class="repo-pro-header">
+          <header class="repo-pro-header av-module-heading">
             <div class="repo-pro-header-title">
               <span class="repo-pro-header-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-box"></use></svg></span>
               <div class="repo-pro-header-copy">
@@ -5910,7 +5919,8 @@
           data-tareas-view="tareas"
         >
           <div class="tareas-shell tareas-dashboard-shell">
-            <header class="tareas-dashboard-head">
+            <header class="tareas-dashboard-head av-module-heading">
+<span class="av-heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-list"></use></svg></span>
               <div class="tareas-dashboard-title">
                 <div>
                   <span class="tareas-eyebrow">ORGANIZACIÓN DIARIA</span>
@@ -6015,7 +6025,8 @@
           aria-hidden="true"
         >
           <div class="tareas-shell tareas-plan-shell">
-            <header class="tareas-subpage-head">
+            <header class="tareas-subpage-head av-module-heading">
+<span class="av-heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-list"></use></svg></span>
               <div class="tareas-subpage-title">
                 <span class="tareas-eyebrow">ASIGNACIÓN DE TAREAS</span>
                 <h2>Planificación semanal</h2>
@@ -6097,7 +6108,8 @@
           aria-hidden="true"
         >
           <div class="tareas-shell tareas-config-shell">
-            <header class="tareas-subpage-head">
+            <header class="tareas-subpage-head av-module-heading">
+<span class="av-heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-list"></use></svg></span>
               <div class="tareas-subpage-title">
                 <span class="tareas-eyebrow">GESTIÓN DE TAREAS</span>
                 <h2>Configuración</h2>
@@ -6252,7 +6264,8 @@
           data-bano-view="resumen"
         >
           <div class="tareas-shell bano-shell bano-dashboard-shell">
-            <header class="bano-page-head">
+            <header class="bano-page-head av-module-heading">
+<span class="av-heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-list"></use></svg></span>
               <div class="bano-page-title">
                 <span class="tareas-eyebrow">ROTACIÓN DEL BAÑO</span>
                 <h2>Limpieza del baño</h2>
@@ -6443,7 +6456,8 @@
           <div
             class="tareas-shell bano-shell bano-config-shell bano-config-modern"
           >
-            <header class="bano-page-head bano-config-page-head">
+            <header class="bano-page-head bano-config-page-head av-module-heading">
+<span class="av-heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-list"></use></svg></span>
               <div class="bano-page-title">
                 <span class="tareas-eyebrow">ROTACIÓN DEL BAÑO</span>
                 <h2>Configuración</h2>
@@ -7071,7 +7085,8 @@
         aria-hidden="true"
       >
         <section class="catalog-admin-shell">
-          <header class="catalog-admin-header">
+          <header class="catalog-admin-header av-module-heading">
+<span class="av-heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-box"></use></svg></span>
             <div class="catalog-admin-heading">
               <span class="catalog-admin-kicker">CATÁLOGO ONLINE</span>
               <h1>Catálogo de productos</h1>
@@ -8106,7 +8121,8 @@
           id="adminTab-inicio"
           class="admin-tab-panel admin-official-panel admin-home-panel"
         >
-          <header class="admin-page-heading app-reference-heading">
+          <header class="admin-page-heading app-reference-heading av-module-heading">
+<span class="av-heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-shield"></use></svg></span>
             <div>
               <span class="app-page-eyebrow">GESTIÓN DEL SISTEMA</span>
               <h1>
@@ -8455,7 +8471,7 @@
           id="adminTab-compras"
           class="admin-tab-panel admin-official-panel compras-screen oculto"
         >
-          <header class="compras-hero">
+          <header class="compras-hero av-module-heading">
             <div class="compras-hero-title">
               <span class="compras-title-icon"
                 ><svg class="app-icon"><use href="#icon-clipboard"></use></svg
@@ -8963,7 +8979,7 @@
             id="comprasHistorial"
             class="compras-history-view compras-modern-view oculto"
           >
-            <header class="compras-history-head">
+            <header class="compras-history-head av-module-heading">
               <div class="compras-view-heading">
                 <span class="compras-view-icon">▤</span>
                 <div>
@@ -9065,7 +9081,7 @@
           id="adminTab-liquidacion"
           class="admin-tab-panel admin-official-panel liq-screen oculto"
         >
-          <header class="liq-hero">
+          <header class="liq-hero av-module-heading">
             <div class="liq-hero-main">
               <span class="liq-title-icon">◷</span>
               <div>
@@ -9270,8 +9286,9 @@
           class="admin-tab-panel admin-official-panel oculto"
         >
           <header
-            class="admin-page-heading admin-page-heading-actions app-reference-heading"
+            class="admin-page-heading admin-page-heading-actions app-reference-heading av-module-heading"
           >
+<span class="av-heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-shield"></use></svg></span>
             <div>
               <span class="app-page-eyebrow">GESTIÓN DEL SISTEMA</span>
               <h1>Usuarios</h1>
@@ -9442,8 +9459,9 @@
           class="admin-tab-panel admin-official-panel oculto"
         >
           <header
-            class="admin-page-heading admin-page-heading-actions app-reference-heading"
+            class="admin-page-heading admin-page-heading-actions app-reference-heading av-module-heading"
           >
+<span class="av-heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-shield"></use></svg></span>
             <div>
               <span class="app-page-eyebrow">GESTIÓN DEL SISTEMA</span>
               <h1>Sectores</h1>
@@ -9551,7 +9569,8 @@
           id="adminTab-sistema"
           class="admin-tab-panel admin-official-panel oculto"
         >
-          <header class="admin-page-heading app-reference-heading">
+          <header class="admin-page-heading app-reference-heading av-module-heading">
+<span class="av-heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-shield"></use></svg></span>
             <div>
               <span class="app-page-eyebrow">GESTIÓN DEL SISTEMA</span>
               <h1>Sistema</h1>
@@ -11096,6 +11115,7 @@
     ></script>
     <link rel="stylesheet" href="./proveedores.css?v=20261126-directorio-final" />
     <link rel="stylesheet" href="./cronograma-pedidos.css?v=1" />
+    <link rel="stylesheet" href="./module-headings.css?v=20261215-horarios-permiso-editar-v10" />
     <script
       src="./proveedores-sync.js?v=20261120-cuentas3-fix4"
       defer
@@ -11145,7 +11165,7 @@
 
     <script
       type="module"
-      src="./horarios.js?v=calendario-scroll-pc-20261022"
+      src="./horarios.js?v=20261215-horarios-permiso-editar-v10"
     ></script>
     <div id="offlineStatus" class="offline-status oculto" role="status"></div>
 
