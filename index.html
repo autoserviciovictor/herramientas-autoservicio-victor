@@ -53,7 +53,7 @@
     />
     <link
       rel="stylesheet"
-      href="tareas-redesign.css?v=1960-d21-cierre-etapa6-010926"
+      href="tareas-redesign.css?v=20261216-boton-tarea-v1"
     />
     <link
       rel="stylesheet"
@@ -1870,48 +1870,15 @@
           </article>
         </section>
         <section class="victor-home-summary" aria-label="Información del día">
-          <button
-            type="button"
-            data-modulo="vencimientos"
-            data-dashboard-target="vencimientos"
-            class="victor-home-summary-card"
-            data-victor-module="vencimientos"
-          >
-            <span class="victor-home-summary-icon red"
-              ><svg class="app-icon">
-                <use href="#icon-calendar"></use></svg></span
-            ><strong>Vencimientos</strong>
-            <div>
-              <b id="proMetricVenc">—</b
-              ><small>productos críticos en los próximos 7 días</small>
-            </div>
-            <span class="victor-home-summary-link">Ver vencimientos ›</span>
-          </button>
-          <button
-            type="button"
-            data-modulo="inventario"
-            data-dashboard-target="inventario"
-            class="victor-home-summary-card"
-            data-victor-module="inventario"
-          >
-            <span class="victor-home-summary-icon blue"
-              ><svg class="app-icon"><use href="#icon-box"></use></svg></span
-            ><strong>Stock actual</strong>
-            <div>
-              <b id="proMetricStock">—</b><small>artículos contados</small>
-            </div>
-            <span class="victor-home-summary-link">Ver inventario ›</span>
-          </button>
-
           <article class="victor-home-summary-card victor-home-news">
-            <span class="victor-home-summary-icon red"
-              ><svg class="app-icon"><use href="#icon-bell"></use></svg></span
-            ><strong>Novedades</strong>
-            <div class="victor-home-news-list">
-              <p>Recordá mantener el orden en los sectores.</p>
-              <p>Revisá las tareas asignadas para hoy.</p>
-            </div>
-            <span class="victor-home-summary-link">Información del día</span>
+            <header class="news-heading"><span class="victor-home-summary-icon red"><svg class="app-icon"><use href="#icon-bell"></use></svg></span><strong>Novedades</strong><button id="newsEdit" type="button" hidden>Editar</button></header>
+            <div id="newsList" class="victor-home-news-list" aria-live="polite"></div>
+            <form id="newsForm" hidden>
+              <label for="newsText">Una novedad por línea (hasta 8, de 200 caracteres cada una).</label>
+              <textarea id="newsText" rows="5"></textarea>
+              <div class="news-actions"><button id="newsCancel" type="button">Cancelar</button><button id="newsSave" type="submit">Guardar</button></div>
+            </form>
+            <span id="newsStatus" role="status"></span>
           </article>
         </section>
         <section
@@ -11114,7 +11081,7 @@
     ></script>
     <link rel="stylesheet" href="./proveedores.css?v=20261126-directorio-final" />
     <link rel="stylesheet" href="./cronograma-pedidos.css?v=1" />
-    <link rel="stylesheet" href="./module-headings.css?v=20261215-nav-carga-v2" />
+    <link rel="stylesheet" href="./module-headings.css?v=20261216-home-news-v3" />
     <script
       src="./proveedores-sync.js?v=20261120-cuentas3-fix4"
       defer
@@ -11138,7 +11105,7 @@
     ></script>
     <script
       type="module"
-      src="./notification-center.js?v=lotes-alertas-180926"
+      src="./notification-center.js?v=20261216-bano-icon-v1"
     ></script>
     <script
       type="module"
@@ -11146,7 +11113,7 @@
     ></script>
     <script
       type="module"
-      src="./etiquetas.js?v=1960-d21-cierre-etapa6-010926"
+      src="./etiquetas.js?v=20261216-confirmar-vaciar-v1"
     ></script>
     <script
       type="module"
@@ -11159,7 +11126,7 @@
     <script type="module" src="./lotes.js?v=lotes-alertas-180926"></script>
     <script
       type="module"
-      src="./tareas.js?v=1960-d21-cierre-etapa6-010926"
+      src="./tareas.js?v=20261216-sync-v1"
     ></script>
 
     <script
@@ -11456,6 +11423,7 @@
 <button type="button" data-mobile-destination="bano" aria-label="Limpieza del baño"><svg class="app-icon" aria-hidden="true"><use href="#icon-bathroom"></use></svg></button>
 <button type="button" data-mobile-destination="precios" aria-label="Consulta de precios"><svg class="app-icon" aria-hidden="true"><use href="#icon-tag"></use></svg></button>
 </nav>
-<script defer src="./mobile-navigation.js?v=20261215-v3"></script>
+<script type="module" src="./home-news.js?v=1"></script>
+<script defer src="./mobile-navigation.js?v=20261216-task-action-v1"></script>
 </body>
 </html>

@@ -281,3 +281,27 @@ html body.en-bano .app #pantallaBano #banoTurnoActual .bano-current-actions butt
     pointer-events:none !important;
   }
 }
+
+@media (max-width:900px) {
+  body.mobile-task-action #pantallaTareas #btnConfigNuevaTarea.mobile-nav-integrated { display:none !important; }
+}
+
+/* Inicio: una única tarjeta de novedades en todos los tamaños. */
+#pantallaInicio .victor-home-summary {
+  grid-template-columns: minmax(0, 1fr);
+}
+#pantallaInicio .victor-home-summary > .victor-home-news {
+  grid-column: 1 / -1;
+}
+#pantallaInicio .victor-home-news [hidden] { display:none !important; }
+#pantallaInicio .news-heading { display:flex; align-items:center; gap:10px; width:100%; }
+#pantallaInicio .news-heading strong { font-size:16px; }
+#pantallaInicio #newsEdit { margin-left:auto; }
+#pantallaInicio .victor-home-news button { border:1px solid #f4c5ce; background:#fff1f4; color:#b81038; border-radius:10px; padding:9px 14px; font:inherit; font-weight:700; cursor:pointer; }
+#pantallaInicio #newsForm { display:grid; gap:10px; width:100%; }
+#pantallaInicio #newsForm label, #pantallaInicio #newsStatus { font-size:12px; color:#465570; }
+#pantallaInicio #newsText { width:100%; box-sizing:border-box; border:1px solid #dce1e8 !important; border-radius:10px; padding:12px; font:inherit; resize:vertical; background:#fff; box-shadow:none !important; outline:none !important; }
+#pantallaInicio #newsText:focus { border-color:#929baa !important; box-shadow:0 0 0 2px #e5e7eb !important; outline:none !important; }
+#pantallaInicio .news-actions { display:flex; justify-content:flex-end; gap:8px; }
+#pantallaInicio #newsSave { background:#e91643; color:white; }
+#pantallaInicio .victor-home-news-list p { font-size:14px; overflow-wrap:anywhere; }

@@ -5,17 +5,18 @@
 // NOTIFICACIONES_PERMISO_INGRESO_010926: fuerza reinstalación del SW para refrescar notifications.js.
 // NOTIFICACIONES_ROBUSTEZ_010926: fuerza actualización del SW y refresco de assets del app shell.
 const CACHE_PREFIX = "autoservicio-v";
-const CACHE_VERSION = "autoservicio-v20261215-nav-carga-v2";
+const CACHE_VERSION = "autoservicio-v20261216-home-news-v3";
 const OFFLINE_DOCUMENT = "./index.html";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./mobile-navigation.js?v=20261215-v3",
-  "./module-headings.css?v=20261215-nav-carga-v2",
+  "./home-news.js?v=1",
+  "./mobile-navigation.js?v=20261216-task-action-v1",
+  "./module-headings.css?v=20261216-home-news-v3",
   "./design-tokens.css?v=1960-d21-cierre-etapa6-010926",
   "./style.css?v=1980-vencimientos-fixes-240926",
   "./horarios-redesign.css?v=1983-sin-calculo-horas-250926",
-  "./tareas-redesign.css?v=1960-d21-cierre-etapa6-010926",
+  "./tareas-redesign.css?v=20261216-boton-tarea-v1",
   "./admin-official.css?v=1960-d21-cierre-etapa6-010926",
   "./login-redesign.css?v=1960-d21-cierre-etapa6-010926",
   "./settings-user.css?v=1977-notificaciones-rubros-visual-240926",
@@ -27,7 +28,7 @@ const APP_SHELL = [
   "./config.js?v=1960-d21-cierre-etapa6-010926",
   "./excel.js?v=1960-d21-cierre-etapa6-010926",
   "./scanner.js?v=1990-ios-scan-zoom-280926",
-  "./etiquetas.js?v=1960-d21-cierre-etapa6-010926",
+  "./etiquetas.js?v=20261216-confirmar-vaciar-v1",
   "./product-loader.js?v=1960-d21-cierre-etapa6-010926",
   "./reposicion.js?v=1960-d21-cierre-etapa6-010926",
   "./ui.js?v=1960-d21-cierre-etapa6-010926",
@@ -36,7 +37,7 @@ const APP_SHELL = [
   "./modules/horarios/schedule-format.js?v=1960-d21-cierre-etapa6-010926",
   "./pwa.js?v=1996-carteles-a4-sin-hoja-vacia-061026",
   "./dialog.js?v=1960-d21-cierre-etapa6-010926",
-  "./notification-center.js?v=lotes-alertas-180926",
+  "./notification-center.js?v=20261216-bano-icon-v1",
   "./pro-ui.js?v=1960-d21-cierre-etapa6-010926",
   "./search.js?v=1960-d21-cierre-etapa6-010926",
   "./horarios-config.js?v=1960-horarios-sector-historico-220926",
@@ -46,7 +47,7 @@ const APP_SHELL = [
   "./prices.js?v=1960-d21-cierre-etapa6-010926",
   "./horarios.js?v=20261215-nav-nitidez-v1",
   "./api-cache.js?v=1960-d21-cierre-etapa6-010926",
-  "./tareas.js?v=1960-d21-cierre-etapa6-010926",
+  "./tareas.js?v=20261216-sync-v1",
   "./manifest.webmanifest",
   "./version.json",
   "./icons/icon-96.png",
@@ -136,6 +137,12 @@ self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
+
+  // Las respuestas autenticadas de la API nunca deben entrar en la caché compartida de recursos.
+  if (url.origin === "https://inventario-victor-api.onrender.com" || request.headers.has("Authorization")) {
+    event.respondWith(fetch(request, { cache: "no-store" }));
+    return;
+  }
 
   if (request.mode === "navigate") {
     event.respondWith(navegacionSegura(request));

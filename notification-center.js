@@ -36,7 +36,7 @@ function categoriaHabilitada(tipo = "") {
 
 function icono(tipo = "") {
   if (tipo.includes("tarea")) return "✓";
-  if (tipo.includes("bano")) return "♨";
+  if (/ba[nñ]o/i.test(tipo)) return '<svg class="app-icon" width="20" height="20" aria-hidden="true" focusable="false" style="width:20px;height:20px;display:block;flex-shrink:0"><use href="#icon-bathroom"></use></svg>';
   if (tipo.includes("venc")) return "⚠";
   return "🔔";
 }

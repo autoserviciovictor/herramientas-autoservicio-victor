@@ -31,6 +31,7 @@ let usuariosBano = [];
 let asignarDisponibles = [];
 let solicitudResponsables = 0;
 let tareasMemoria = [];
+let estadoCargaTareas = "cargando";
 let contextoTareas = {
   sectores: [],
   puedeAsignar: false,
@@ -315,9 +316,7 @@ function aplicarCambiosPendientesTareas(lista, pendientes) {
   return [...mapa.values()];
 }
 function leer() {
-  const lista = tareasMemoria.length || localStorage.getItem(claveUsuarioLocal(KEY))
-    ? tareasMemoria
-    : leerJSONUsuario(KEY, []);
+  const lista = tareasMemoria;
   return aplicarOrdenTareas(lista);
 }
 function guardarLocal(v) {
@@ -455,25 +454,34 @@ async function cargarTareasRemotas() {
     }
     await sincronizarOrdenTareasPendiente();
 
-    const r = await fetch(`${API_BASE_URL}/tareas`),
+    const r = await fetch(`${API_BASE_URL}/tareas`, { cache: "no-store" }),
       data = await r.json();
     if (!r.ok || !data.ok)
       throw new Error(data.mensaje || "No se pudieron cargar las tareas");
 
-    const remotas = Array.isArray(data.tareas) ? data.tareas : [];
+    if (r.headers.get("X-Offline-Cache") === "1") throw new Error("Sin conexión al servidor");
+    if (!Array.isArray(data.tareas)) throw new Error("Respuesta de tareas inválida");
+    const remotas = data.tareas;
+    if (locales.length && !remotas.length) {
+      const respaldo = leerJSONUsuario(KEY + "_respaldo", []);
+      guardarJSONUsuario(KEY + "_respaldo", respaldo.length ? respaldo : locales);
+    }
     const pendienteActual = leerJSONUsuario(PENDING_KEY, null);
     const visibles = pendienteActual
       ? aplicarCambiosPendientesTareas(remotas, pendienteActual)
       : remotas;
     guardarLocal(visibles);
+    estadoCargaTareas = "online";
 
     // Una respuesta vacía de PostgreSQL es un estado válido (por ejemplo,
     // después de eliminar todas las tareas). Nunca restaurar automáticamente
     // una copia histórica del navegador: podría recrear tareas eliminadas.
     // Los datos locales siguen conservados como respaldo, pero cualquier
     // migración debe realizarse explícitamente y con verificación previa.
-  } catch {
-    tareasMemoria = locales;
+  } catch (error) {
+    tareasMemoria = aplicarCambiosPendientesTareas(locales, leerJSONUsuario(PENDING_KEY, null));
+    estadoCargaTareas = "offline";
+    console.warn("No se pudieron consultar las tareas online:", error);
   }
 }
 
@@ -659,7 +667,7 @@ function migrar() {
 function seed() {
   limpiarOrdenTareasLegacy();
   migrar();
-  if (!leer().length) guardar([]);
+
   if (!localStorage.getItem(claveUsuarioLocal(BANO_KEY)))
     guardarJSONUsuario(BANO_KEY, { participantes: [], fechaAncla: iso(new Date()) });
   else {
@@ -808,10 +816,14 @@ function renderResumen(items = []) {
     <article class="tareas-kpi is-pending app-kpi-card app-kpi-amber"><span class="tareas-kpi-icon"><svg class="app-icon"><use href="#icon-clock"></use></svg></span><div><small>Pendientes</small><strong>${pendientes}</strong><span>${Math.max(0, 100 - porcentaje)}% del total</span></div></article>
     <article class="tareas-kpi is-people app-kpi-card app-kpi-green"><span class="tareas-kpi-icon"><svg class="app-icon"><use href="#icon-user"></use></svg></span><div><small>Personas asignadas</small><strong>${personas}</strong><span>en la jornada</span></div></article>`;
 }
+function avisoCargaTareas() {
+  if (estadoCargaTareas === "online") return "";
+  return `<div class="tareas-empty" role="status"><strong>${estadoCargaTareas === "cargando" ? "Consultando tareas del servidor…" : "Sin conexión con el servidor"}</strong><span>${estadoCargaTareas === "cargando" ? "Esperá un momento." : "Los datos pueden estar desactualizados. Volvé a ingresar al módulo para reintentar."}</span></div>`;
+}
 function renderLista(items) {
   const box = $("tareasLista");
   if (!items.length) {
-    box.innerHTML = emptyTaskListTemplate();
+    box.innerHTML = avisoCargaTareas() || emptyTaskListTemplate();
     return;
   }
   const unicas = [
@@ -820,7 +832,7 @@ function renderLista(items) {
   const manana = unicas.filter((t) => t._turno === "manana"),
     tarde = unicas.filter((t) => t._turno === "tarde");
   box.innerHTML =
-    shiftSectionTemplate("manana", manana) +
+    avisoCargaTareas() + shiftSectionTemplate("manana", manana) +
     shiftSectionTemplate("tarde", tarde);
 }
 function renderTareas() {
@@ -2803,6 +2815,11 @@ function renderConfig() {
         })
         .join("")
     : `<div class="tareas-empty config-tasks-empty"><strong>Sin tareas para mostrar</strong><span>${q || estado !== "todos" || dia !== "todos" ? "Modificá la búsqueda o los filtros." : `Agregá la primera tarea de ${esc(sel.value || "este sector")}.`}</span></div>`;
+  if (estadoCargaTareas !== "online") {
+    const box = $("configTareasLista");
+    if (lista.length) box.insertAdjacentHTML("afterbegin", avisoCargaTareas());
+    else box.innerHTML = avisoCargaTareas();
+  }
 }
 
 async function cambiarSector() {
@@ -3181,6 +3198,11 @@ async function activar() {
   if (activacionTareasEnCurso) return activacionTareasEnCurso;
   activacionTareasEnCurso = (async () => {
     activo = true;
+    fechaSeleccionada = inicioDia(new Date());
+    semanaBase = inicioSemana(fechaSeleccionada);
+    planSemanaBase = null;
+    tareasMemoria = leerJSONUsuario(KEY, []);
+    estadoCargaTareas = "cargando";
     seed();
     sectorSeleccionado = sectorSeleccionado || sectorInicialUsuario();
     renderTareas();

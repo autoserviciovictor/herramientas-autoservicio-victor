@@ -7,12 +7,14 @@
   const screenIds = {inicio:'pantallaInicio', horarios:'pantallaHorarios', bano:'pantallaBano', precios:'pantallaPrecios'};
   const load = document.getElementById('mobileNavigationLoad');
   const mobile = window.matchMedia('(max-width:900px)');
-  const fabIds = {pantallaLotes:'lotesFab', pantallaVencimientos:'vencimientosFab', pantallaEtiquetas:'etiquetasFab', pantallaPrecios:'preciosFab', pantallaAnotar:'repoFab', pantallaProductos:'inventarioFab'};
+  const fabIds = {pantallaLotes:'lotesFab', pantallaVencimientos:'vencimientosFab', pantallaEtiquetas:'etiquetasFab', pantallaPrecios:'preciosFab', pantallaAnotar:'repoFab', pantallaProductos:'inventarioFab', pantallaTareas:'btnConfigNuevaTarea'};
   const fabs = Object.values(fabIds).map(id => document.getElementById(id)).filter(Boolean);
   let currentFab = null;
   function availableFab(active) {
+    if (active?.id === 'pantallaTareas' && document.body.dataset.tareasVista !== 'config') return null;
     const fab = document.getElementById(fabIds[active?.id] || '');
     if (!fab || fab.disabled || fab.closest('[hidden], .oculto, [aria-hidden="true"], [inert]') || fab.getAttribute('aria-disabled') === 'true') return null;
+    if (fab.id === 'btnConfigNuevaTarea' && fab.classList.contains('mobile-nav-integrated')) return fab;
     const style = getComputedStyle(fab);
     return style.display !== 'none' && style.visibility === 'visible' && fab.getClientRects().length ? fab : null;
   }
@@ -25,7 +27,8 @@
     currentFab = show && mobile.matches ? availableFab(active) : null;
     for (const fab of fabs) fab.classList.toggle('mobile-nav-integrated', fab === currentFab);
     load.hidden = !currentFab;
-    if (currentFab) load.setAttribute('aria-label', currentFab.getAttribute('aria-label') || 'Cargar');
+    if (currentFab) load.setAttribute('aria-label', currentFab.id === 'btnConfigNuevaTarea' ? 'Agregar tarea' : currentFab.getAttribute('aria-label') || 'Cargar');
+    document.body.classList.toggle('mobile-task-action', currentFab?.id === 'btnConfigNuevaTarea');
     for (const button of buttons) {
       const key = button.dataset.mobileDestination;
       button.hidden = !allowed(key);
@@ -49,7 +52,7 @@
   let queued = false;
   const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; refresh(); }); } };
   const observer = new MutationObserver(schedule);
-  for (const node of [document.body, drawer, document.getElementById('loginOverlay'), ...fabs, ...document.querySelectorAll('.pantalla, .pro-drawer-nav [data-modulo]')]) if (node) observer.observe(node,{attributes:true,attributeFilter:['class','hidden','style','aria-hidden','disabled','aria-disabled','inert']});
+  for (const node of [document.body, drawer, document.getElementById('loginOverlay'), ...fabs, document.getElementById('tareasVistaConfig'), document.getElementById('tareasConfigContenido'), ...document.querySelectorAll('.pantalla, .pro-drawer-nav [data-modulo]')]) if (node) observer.observe(node,{attributes:true,attributeFilter:['class','hidden','style','aria-hidden','disabled','aria-disabled','inert','data-tareas-vista']});
   mobile.addEventListener('change', schedule);
   window.addEventListener('load', schedule);
   window.addEventListener('focus', schedule);

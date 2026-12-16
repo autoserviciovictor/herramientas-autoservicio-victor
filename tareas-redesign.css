@@ -925,6 +925,15 @@ body.en-tareas #tareasVistaPlanificacion .tareas-plan-shell {
   box-shadow: 0 8px 18px rgba(240, 34, 70, .14);
 }
 .config-primary-btn .app-icon { width: 15px; height: 15px; }
+/* Mantener la acción de alta legible en pantallas móviles. */
+@media (max-width: 600px) {
+  #configPanelTareas .tareas-config-head { flex-wrap: wrap; gap: 10px; }
+  #configPanelTareas .tareas-config-title { flex: 1 1 140px; }
+  #btnConfigNuevaTarea { flex: 0 0 auto; width: auto !important; min-width: max-content; min-height: 44px; padding: 0 12px !important; white-space: nowrap !important; gap: 6px; margin-left: auto; }
+  #btnConfigNuevaTarea > span { white-space: nowrap !important; overflow-wrap: normal !important; word-break: normal !important; }
+  #btnConfigNuevaTarea > svg { flex: 0 0 15px; }
+}
+
 .config-toolbar-modern {
   display: grid;
   grid-template-columns: minmax(190px, 230px) minmax(300px, 1fr) 150px 150px;

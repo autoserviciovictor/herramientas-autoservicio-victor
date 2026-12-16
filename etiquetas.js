@@ -155,8 +155,29 @@ async function sincronizarListaDesdeServidor() {
   return sincronizacionRemotaEnCurso;
 }
 
-function vaciarListaUsuario() {
-  if (usuarioConsultado) return;
+let confirmacionVaciarPendiente = false;
+
+async function vaciarListaUsuario() {
+  if (usuarioConsultado || !items.length || confirmacionVaciarPendiente) return;
+  const clave = claveUsuarioActiva;
+  const snapshot = JSON.stringify(items);
+  confirmacionVaciarPendiente = true;
+  try {
+    const mensaje = "Se quitarán todos los productos de tu lista de etiquetas. ¿Querés continuar?";
+    const confirmado = window.AppDialog?.confirm
+      ? await window.AppDialog.confirm({
+          titulo: "Vaciar lista de etiquetas",
+          mensaje,
+          confirmarTexto: "Vaciar lista",
+          cancelarTexto: "Cancelar",
+          peligro: true,
+        })
+      : window.confirm(mensaje);
+    if (!confirmado || usuarioConsultado || clave !== claveUsuarioActiva ||
+        clave !== claveStorageUsuario() || snapshot !== JSON.stringify(items)) return;
+  } finally {
+    confirmacionVaciarPendiente = false;
+  }
   items = [];
   if (claveUsuarioActiva) {
     try { localStorage.removeItem(claveUsuarioActiva); } catch {}
