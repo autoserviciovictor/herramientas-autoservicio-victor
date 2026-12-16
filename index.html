@@ -74,7 +74,7 @@
     />
     <link
       rel="stylesheet"
-      href="settings-user.css?v=1977-notificaciones-rubros-visual-240926"
+      href="settings-user.css?v=20261216-password-sheet-v3"
     />
     <link
       rel="stylesheet"
@@ -2362,7 +2362,7 @@
 <span class="av-heading-icon" aria-hidden="true"><svg class="app-icon"><use href="#icon-settings"></use></svg></span><div class="av-heading-copy">
             <span class="app-page-eyebrow">CONFIGURACIÓN DE USUARIO</span>
             <h1 id="userSettingsTitle">Configuración</h1>
-            <p>Administrá tu perfil, preferencias y seguridad del sistema.</p>
+            <p>Administrá tu perfil, notificaciones y preferencias de sonido.</p>
           </div></header>
 
           <section
@@ -2398,12 +2398,12 @@
                 type="button"
               >
                 <svg class="app-icon" aria-hidden="true">
-                  <use href="#icon-edit"></use></svg
-                ><span>Editar perfil</span>
+                  <use href="#icon-key"></use></svg
+                ><span>Cambiar contraseña</span>
               </button>
             </article>
 
-            <article class="user-settings-panel">
+            <article hidden inert aria-hidden="true" class="user-settings-panel">
               <header class="user-settings-panel-head">
                 <span
                   class="user-settings-panel-icon tone-blue"
@@ -2534,7 +2534,7 @@
               </div>
             </article>
 
-            <article class="user-settings-panel">
+            <article class="user-settings-panel user-settings-sound-panel">
               <header class="user-settings-panel-head">
                 <span
                   class="user-settings-panel-icon tone-green"
@@ -2580,7 +2580,7 @@
               </div>
             </article>
 
-            <article class="user-settings-panel">
+            <article class="user-settings-panel user-settings-notifications-panel">
               <header class="user-settings-panel-head">
                 <span
                   class="user-settings-panel-icon tone-amber"
@@ -2723,7 +2723,7 @@
               </button>
             </article>
 
-            <article class="user-settings-panel">
+            <article hidden inert aria-hidden="true" class="user-settings-panel">
               <header class="user-settings-panel-head">
                 <span
                   class="user-settings-panel-icon tone-red"
@@ -2756,7 +2756,7 @@
               </div>
             </article>
 
-            <article class="user-settings-panel">
+            <article hidden inert aria-hidden="true" class="user-settings-panel">
               <header class="user-settings-panel-head">
                 <span
                   class="user-settings-panel-icon tone-purple"
@@ -2821,18 +2821,18 @@
               </div>
             </header>
             <div class="user-settings-quick-grid">
-              <button id="settingsQuickPassword" type="button">
+              <button id="settingsQuickPassword" type="button" hidden>
                 <svg class="app-icon"><use href="#icon-key"></use></svg
                 ><span>Cambiar contraseña</span><b aria-hidden="true">›</b>
               </button>
-              <button id="settingsResetPreferences" type="button">
+              <button id="settingsResetPreferences" type="button" hidden>
                 <svg class="app-icon"><use href="#icon-refresh"></use></svg
                 ><span>Restablecer preferencias</span
                 ><b aria-hidden="true">›</b>
               </button>
               <button id="settingsInstallApp" type="button">
                 <svg class="app-icon"><use href="#icon-upload"></use></svg
-                ><span>Instalar aplicación</span><b aria-hidden="true">›</b>
+                ><span>Instalar app</span><b aria-hidden="true">›</b>
               </button>
               <button id="settingsQuickLogout" class="is-danger" type="button">
                 <svg class="app-icon"><use href="#icon-logout"></use></svg
@@ -11077,15 +11077,15 @@
 
     <script src="./dialog.js?v=1960-d21-cierre-etapa6-010926"></script>
     <script src="./pwa.js?v=20261104-sin-recargas-1" defer></script>
-    <script type="module" src="./auth.js?v=carteles-permisos-20261021"></script>
+    <script type="module" src="./auth.js?v=20261216-password-v1"></script>
     <script src="./horarios-config.js?v=1960-horarios-sector-historico-220926"></script>
     <script
       type="module"
-      src="./catalogo-admin.js?v=20261209-mas-vendidos"
+      src="./catalogo-admin.js?v=20261216-password-v1"
     ></script>
     <link rel="stylesheet" href="./proveedores.css?v=20261126-directorio-final" />
     <link rel="stylesheet" href="./cronograma-pedidos.css?v=1" />
-    <link rel="stylesheet" href="./module-headings.css?v=20261216-label-dialog-v2" />
+    <link rel="stylesheet" href="./module-headings.css?v=20261216-mobile-clearance-v1" />
     <script
       src="./proveedores-sync.js?v=20261120-cuentas3-fix4"
       defer
@@ -11097,7 +11097,7 @@
     <script src="./proveedores.js?v=20261126-directorio-final" defer></script>
     <script
       type="module"
-      src="./admin.js?v=historial-ofertas-20261103"
+      src="./admin.js?v=20261216-password-v1"
     ></script>
     <script
       type="module"
@@ -11250,7 +11250,7 @@
     ></script>
     <script
       type="module"
-      src="./pro-ui.js?v=1960-d21-cierre-etapa6-010926"
+      src="./pro-ui.js?v=20261216-password-sheet-v3"
     ></script>
     <div id="comprasFichaProveedorModal" class="compras-ficha-overlay oculto">
       <section

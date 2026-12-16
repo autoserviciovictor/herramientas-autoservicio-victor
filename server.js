@@ -603,6 +603,7 @@ async function obtenerUsuarios() {
       usuario: normalizarUsuario(fila.username),
       nombre: normalizarTexto(fila.name) || normalizarUsuario(fila.username),
       passwordHash: normalizarTexto(fila.password_hash),
+      passwordChangedAt: fila.password_changed_at || null,
       rol: normalizarRol(fila.role), activo: Boolean(fila.active),
       creado: normalizarTexto(fila.created_text),
       permisos: normalizarPermisos(fila.permissions, normalizarRol(fila.role)),
@@ -1343,6 +1344,28 @@ app.post("/auth/login", limitarLogin, async (req, res) => {
       ok: false,
       mensaje: error.message || "No se pudo iniciar sesión",
     });
+  }
+});
+
+app.post("/auth/password", requerirSesion, (req, res, next) => {
+  req.body = { ...req.body, usuario: req.usuario.usuario };
+  limitarLogin(req, res, next);
+}, async (req, res) => {
+  try {
+    const { actual, nueva, confirmar } = req.body;
+    if ([actual, nueva, confirmar].some(v => typeof v !== "string" || v.length > 256) || !actual || nueva.length < 6 || nueva !== confirmar || actual === nueva)
+      return res.status(400).json({ok:false, mensaje:"Ingresá la contraseña actual y una nueva distinta, de al menos 6 caracteres, con su confirmación."});
+    const usuario = (await obtenerUsuarios()).find(u => u.usuario === req.usuario.usuario);
+    if (!usuario || !verificarPassword(actual, usuario.passwordHash))
+      return res.status(400).json({ok:false, mensaje:"La contraseña actual es incorrecta."});
+    const resultado = await query(`UPDATE users SET password_hash=$1, session_version=session_version+1, password_changed_at=NOW(), updated_at=NOW() WHERE username=$2 AND password_hash=$3 AND session_version=$4 AND active=TRUE RETURNING session_version`, [hashPassword(nueva), usuario.usuario, usuario.passwordHash, usuario.sessionVersion]);
+    if (!resultado.rowCount) return res.status(409).json({ok:false,mensaje:"La cuenta cambió. Volvé a iniciar sesión."});
+    invalidarCache("usuarios");
+    limpiarLimiteLogin(req);
+    await registrarHistorialAdministracion(req,"Cambió contraseña","Usuario",usuario.usuario,"Contraseña actualizada").catch(() => {});
+    return responderSesion(res,{...usuario,sessionVersion:resultado.rows[0].session_version});
+  } catch (error) {
+    return res.status(500).json({ok:false,mensaje:"No se pudo cambiar la contraseña."});
   }
 });
 

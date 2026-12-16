@@ -800,6 +800,7 @@ function alternarMenuUsuario() {
 }
 
 window.AutoservicioAuth = {
+  actualizarSesionPassword: (data) => guardarSesion(data.token, data.usuario, Boolean(localStorage.getItem(TOKEN_KEY))),
   getToken: () => token,
   getUsuario: () => usuarioActual,
   esAdmin: () => usuarioActual?.rol === "administrador",

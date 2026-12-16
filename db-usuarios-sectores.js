@@ -68,6 +68,7 @@ async function asegurarEsquemaUsuariosSectores() {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
+    await query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS password_changed_at TIMESTAMPTZ`);
     await query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS clock_id TEXT NOT NULL DEFAULT ''`);
     await query(`CREATE UNIQUE INDEX IF NOT EXISTS users_clock_id_unique ON users (clock_id) WHERE clock_id <> ''`);
     await query(
@@ -111,7 +112,7 @@ async function listarUsuariosDb(cliente = null) {
   const r = await ejecutarConsulta(
     cliente,
     `SELECT username, name, password_hash, role, active, created_text, permissions,
-            sector_id, managed_sectors, session_version, google_email, clock_id
+            sector_id, managed_sectors, session_version, google_email, clock_id, password_changed_at
      FROM users ORDER BY name, username`,
   );
   return r.rows;
@@ -135,6 +136,7 @@ async function guardarUsuarioDb(usuario, cliente = null) {
      VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb,$8,$9::text[],$10,$11,$12,NOW())
      ON CONFLICT (username) DO UPDATE SET
        name=EXCLUDED.name,
+       password_changed_at=CASE WHEN users.password_hash IS DISTINCT FROM EXCLUDED.password_hash THEN NOW() ELSE users.password_changed_at END,
        password_hash=EXCLUDED.password_hash,
        role=EXCLUDED.role,
        active=EXCLUDED.active,

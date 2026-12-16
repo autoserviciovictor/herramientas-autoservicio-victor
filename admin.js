@@ -1139,7 +1139,7 @@ function abrirEditarUsuario(clave) {
   $("adminUsuarioPassword").value = "";
   restablecerVisibilidadPasswordUsuario();
   $("adminUsuarioPassword").placeholder = "Dejar vacío para no cambiar";
-  if ($("adminUsuarioPasswordAyuda")) $("adminUsuarioPasswordAyuda").textContent = "Dejá el campo vacío para conservar la contraseña actual.";
+  if ($("adminUsuarioPasswordAyuda")) $("adminUsuarioPasswordAyuda").textContent = "Dejá el campo vacío para conservar la contraseña actual. Último cambio: " + (u.passwordChangedAt ? new Date(u.passwordChangedAt).toLocaleString("es-AR", {timeZone:"America/Argentina/Buenos_Aires"}) : "Sin registro");
   if ($("btnAdminGuardarUsuario")) $("btnAdminGuardarUsuario").textContent = "Guardar cambios";
   actualizarAccionesModalUsuario(true);
   const rol = [

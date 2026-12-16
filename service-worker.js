@@ -5,21 +5,21 @@
 // NOTIFICACIONES_PERMISO_INGRESO_010926: fuerza reinstalación del SW para refrescar notifications.js.
 // NOTIFICACIONES_ROBUSTEZ_010926: fuerza actualización del SW y refresco de assets del app shell.
 const CACHE_PREFIX = "autoservicio-v";
-const CACHE_VERSION = "autoservicio-v20261216-label-dialog-v2";
+const CACHE_VERSION = "autoservicio-v20261216-password-sheet-v3";
 const OFFLINE_DOCUMENT = "./index.html";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./home-news.js?v=1",
   "./mobile-navigation.js?v=20261216-task-action-v1",
-  "./module-headings.css?v=20261216-label-dialog-v2",
+  "./module-headings.css?v=20261216-mobile-clearance-v1",
   "./design-tokens.css?v=1960-d21-cierre-etapa6-010926",
   "./style.css?v=1980-vencimientos-fixes-240926",
   "./horarios-redesign.css?v=1983-sin-calculo-horas-250926",
   "./tareas-redesign.css?v=20261216-boton-tarea-v1",
   "./admin-official.css?v=1960-d21-cierre-etapa6-010926",
   "./login-redesign.css?v=1960-d21-cierre-etapa6-010926",
-  "./settings-user.css?v=1977-notificaciones-rubros-visual-240926",
+  "./settings-user.css?v=20261216-password-sheet-v3",
   "./ui-unification.css?v=1960-d21-cierre-etapa6-010926",
   "./design-components.css?v=1960-d21-cierre-etapa6-010926",
   "./app-shell.css?v=1960-d21-cierre-etapa6-010926",
@@ -38,11 +38,11 @@ const APP_SHELL = [
   "./pwa.js?v=1996-carteles-a4-sin-hoja-vacia-061026",
   "./dialog.js?v=1960-d21-cierre-etapa6-010926",
   "./notification-center.js?v=20261216-bano-icon-v1",
-  "./pro-ui.js?v=1960-d21-cierre-etapa6-010926",
+  "./pro-ui.js?v=20261216-password-sheet-v3",
   "./search.js?v=1960-d21-cierre-etapa6-010926",
   "./horarios-config.js?v=1960-horarios-sector-historico-220926",
-  "./admin.js?v=1960-password6-fix-220926",
-  "./auth.js?v=1960-d21-cierre-etapa6-010926",
+  "./admin.js?v=20261216-password-v1",
+  "./auth.js?v=20261216-password-v1",
   "./notifications.js?v=1976-notificaciones-vencimientos-rubros-240926",
   "./prices.js?v=1960-d21-cierre-etapa6-010926",
   "./horarios.js?v=20261215-nav-nitidez-v1",

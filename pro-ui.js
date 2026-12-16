@@ -359,6 +359,51 @@ async function resetUserPreferences() {
   $("checkVibracion")?.dispatchEvent(new Event("change", { bubbles: true }));
 }
 
+function abrirCambioPassword() {
+  if (document.getElementById("settingsPasswordDialog")) return;
+  const dialog = document.createElement("dialog");
+  dialog.id = "settingsPasswordDialog";
+  dialog.setAttribute("aria-labelledby", "settingsPasswordTitle");
+  const eye = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><path class="password-eye-slash" d="M3 3l18 18"/></svg>`;
+  const field = (name, title, autocomplete, min = "") => `<label class="password-field"><span>${title}</span><span class="password-input-wrap"><input name="${name}" type="password" autocomplete="${autocomplete}" required ${min} maxlength="256"><button class="password-eye" type="button" data-field="${name}" aria-label="Mostrar ${title.toLowerCase()}" aria-pressed="false">${eye}</button></span></label>`;
+  dialog.innerHTML = `<form><header class="password-header"><span class="password-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span><div><span class="password-kicker">SEGURIDAD</span><h2 id="settingsPasswordTitle">Cambiar contraseña</h2><p>Actualizá la seguridad de tu cuenta.</p></div><button type="button" class="password-mobile-close" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+    <div class="password-body">${field("actual", "Contraseña actual", "current-password")}${field("nueva", "Nueva contraseña", "new-password", 'minlength="6"')}${field("confirmar", "Confirmar nueva contraseña", "new-password", 'minlength="6"')}<p class="password-hint">Usá al menos 6 caracteres para tu nueva contraseña.</p><p role="status" class="password-status"></p></div><footer class="password-actions"><button class="password-cancel" type="button">Cancelar</button><button type="submit">Guardar contraseña</button></footer></form>`;
+  document.body.append(dialog);
+  const form = dialog.querySelector("form"), status = dialog.querySelector("[role=status]"), save = form.querySelector("[type=submit]"), cancel = form.querySelector(".password-cancel");
+  form.noValidate = true;
+  dialog.addEventListener("close", () => { form.reset(); dialog.remove(); });
+  dialog.addEventListener("cancel", e => { if (save.disabled) e.preventDefault(); });
+  cancel.onclick = () => dialog.close();
+  dialog.querySelector(".password-mobile-close").onclick = () => { if (!save.disabled) dialog.close(); };
+  form.querySelectorAll(".password-eye").forEach(button => {
+    button.onclick = () => {
+      const input = form.elements[button.dataset.field];
+      const visible = input.type === "password";
+      input.type = visible ? "text" : "password";
+      button.setAttribute("aria-pressed", String(visible));
+      button.setAttribute("aria-label", button.getAttribute("aria-label").replace(/^(Mostrar|Ocultar)/, visible ? "Ocultar" : "Mostrar"));
+    };
+  });
+  form.onsubmit = async e => {
+    e.preventDefault();
+    if (save.disabled) return;
+    const {actual,nueva,confirmar} = Object.fromEntries(new FormData(form));
+    if (!actual || nueva.length < 6 || nueva !== confirmar || nueva === actual) { status.textContent = "Ingresá la contraseña actual y una nueva distinta de al menos 6 caracteres. Ambas contraseñas nuevas deben coincidir."; return; }
+    save.disabled = cancel.disabled = true;
+    status.textContent = "Guardando…";
+    try {
+      const r = await fetch(`${window.API_BASE_URL}/auth/password`, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({actual,nueva,confirmar})});
+      const data = await r.json();
+      if (!r.ok || !data.ok || !data.token) throw new Error(data.mensaje || "No se pudo guardar.");
+      window.AutoservicioAuth.actualizarSesionPassword(data);
+      dialog.close();
+      await dialogAlert("Contraseña actualizada", "Tu contraseña se guardó correctamente. Las otras sesiones fueron invalidadas.");
+    } catch (error) { status.textContent = error.message || "No se pudo conectar con el servidor."; }
+    finally { save.disabled = cancel.disabled = false; }
+  };
+  dialog.showModal();
+}
+
 function initUserSettings() {
   $("btnMobileUserSettings")?.addEventListener("click", openUserSettings);
   $("btnDesktopUserSettings")?.addEventListener("click", openUserSettings);
@@ -395,7 +440,7 @@ function initUserSettings() {
   }
   syncNotificationSettings();
 
-  $("settingsEditProfile")?.addEventListener("click", () => openAdminTab("usuarios"));
+  $("settingsEditProfile")?.addEventListener("click", abrirCambioPassword);
   $("settingsPasswordAction")?.addEventListener("click", () => openAdminTab("usuarios"));
   $("settingsQuickPassword")?.addEventListener("click", () => openAdminTab("usuarios"));
   $("settingsBackupAction")?.addEventListener("click", () => openAdminTab("sistema"));
