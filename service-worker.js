@@ -5,14 +5,14 @@
 // NOTIFICACIONES_PERMISO_INGRESO_010926: fuerza reinstalación del SW para refrescar notifications.js.
 // NOTIFICACIONES_ROBUSTEZ_010926: fuerza actualización del SW y refresco de assets del app shell.
 const CACHE_PREFIX = "autoservicio-v";
-const CACHE_VERSION = "autoservicio-v20261216-home-news-v3";
+const CACHE_VERSION = "autoservicio-v20261216-label-dialog-v2";
 const OFFLINE_DOCUMENT = "./index.html";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./home-news.js?v=1",
   "./mobile-navigation.js?v=20261216-task-action-v1",
-  "./module-headings.css?v=20261216-home-news-v3",
+  "./module-headings.css?v=20261216-label-dialog-v2",
   "./design-tokens.css?v=1960-d21-cierre-etapa6-010926",
   "./style.css?v=1980-vencimientos-fixes-240926",
   "./horarios-redesign.css?v=1983-sin-calculo-horas-250926",
@@ -28,7 +28,7 @@ const APP_SHELL = [
   "./config.js?v=1960-d21-cierre-etapa6-010926",
   "./excel.js?v=1960-d21-cierre-etapa6-010926",
   "./scanner.js?v=1990-ios-scan-zoom-280926",
-  "./etiquetas.js?v=20261216-confirmar-vaciar-v1",
+  "./etiquetas.js?v=20261216-label-dialog-v2",
   "./product-loader.js?v=1960-d21-cierre-etapa6-010926",
   "./reposicion.js?v=1960-d21-cierre-etapa6-010926",
   "./ui.js?v=1960-d21-cierre-etapa6-010926",

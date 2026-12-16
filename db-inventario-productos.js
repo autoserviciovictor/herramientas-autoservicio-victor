@@ -49,6 +49,9 @@ async function asegurarEsquemaInventarioProductos() {
     await query(`ALTER TABLE product_catalog ADD COLUMN IF NOT EXISTS stock DOUBLE PRECISION NOT NULL DEFAULT 0`);
     await query(`CREATE INDEX IF NOT EXISTS product_catalog_code_idx ON product_catalog(code)`);
     await query(`CREATE INDEX IF NOT EXISTS product_catalog_article_idx ON product_catalog(article)`);
+    await query(`CREATE TABLE IF NOT EXISTS label_pending_changes (
+      code TEXT PRIMARY KEY, revision TEXT NOT NULL
+    )`);
     esquemaAsegurado = true;
   })();
 
@@ -424,6 +427,14 @@ async function reemplazarCatalogoDb(catalogo, cliente = null) {
        ORDER BY code, COALESCE(legacy_row, 2147483647), catalog_id`,
     );
     const preciosAnteriores = new Map(anteriores.rows.map(f => [f.code, f.price]));
+    // La primera carga sin catálogo previo establece la base de comparación.
+    const pendientes = filas.filter(f => anteriores.rowCount > 0 &&
+      (!preciosAnteriores.has(f.code) || preciosAnteriores.get(f.code) !== f.price));
+    await c.query(`INSERT INTO label_pending_changes(code,revision)
+      SELECT x.code, txid_current()::text FROM jsonb_to_recordset($1::jsonb) AS x(code TEXT)
+      ON CONFLICT(code) DO UPDATE SET revision=EXCLUDED.revision`, [JSON.stringify(pendientes)]);
+    await c.query(`DELETE FROM label_pending_changes p WHERE NOT EXISTS
+      (SELECT 1 FROM jsonb_to_recordset($1::jsonb) AS x(code TEXT) WHERE x.code=p.code)`, [JSON.stringify(filas)]);
     await c.query("DELETE FROM product_catalog");
     await c.query(
       `INSERT INTO product_catalog(legacy_row,code,article,price,stock)

@@ -164,15 +164,13 @@ async function vaciarListaUsuario() {
   confirmacionVaciarPendiente = true;
   try {
     const mensaje = "Se quitarán todos los productos de tu lista de etiquetas. ¿Querés continuar?";
-    const confirmado = window.AppDialog?.confirm
-      ? await window.AppDialog.confirm({
+    const confirmado = await window.AppDialog.confirm({
           titulo: "Vaciar lista de etiquetas",
           mensaje,
           confirmarTexto: "Vaciar lista",
           cancelarTexto: "Cancelar",
           peligro: true,
-        })
-      : window.confirm(mensaje);
+        });
     if (!confirmado || usuarioConsultado || clave !== claveUsuarioActiva ||
         clave !== claveStorageUsuario() || snapshot !== JSON.stringify(items)) return;
   } finally {
@@ -292,6 +290,7 @@ function render() {
   }
   if (vaciar) vaciar.disabled = externa || visibles.length === 0;
   ["btnEtiquetasEscanear", "etiquetasFab", "btnEtiquetasBuscar", "etiquetasBuscarInput"].forEach(id => { const el = $(id); if (el) el.disabled = externa; });
+  if ($("btnEtiquetasCambios")) $("btnEtiquetasCambios").disabled = externa || cargandoCambios;
   if (!lista) return;
 
   if (!visibles.length) {
@@ -549,10 +548,72 @@ function construirHojaImpresion() {
 }
 
 
-function imprimir() {
-  if (!itemsVisibles().length) return;
+let cambiosPendientes = [];
+let cargandoCambios = false;
+let impresionPendiente = null;
+async function consultarCambios() {
+  const r = await fetch(`${API_BASE_URL}/etiquetas/cambios`, {cache:"no-store"});
+  if (!r.ok) throw new Error("No se pudieron consultar los cambios");
+  const data = await r.json();
+  cambiosPendientes = data.items || [];
+  const contador = $("etiquetasCambiosCount");
+  if (contador) contador.textContent = String(cambiosPendientes.length);
+  return cambiosPendientes;
+}
+async function cargarCambios() {
+  if (usuarioConsultado || cargandoCambios) return;
+  cargandoCambios = true;
+  const usuario = identidadUsuario();
+  render();
+  try {
+    const pendientes = await consultarCambios();
+    if (usuario !== identidadUsuario() || usuarioConsultado) return;
+    if (!pendientes.length) return await window.AppDialog.alert({titulo:"Etiquetas",mensaje:"No hay productos nuevos ni cambios de precio pendientes."});
+    const mapa = new Map(items.map(x => [x.codigo,x]));
+    for (const cambio of pendientes) {
+      if (!mapa.has(cambio.codigo) && mapa.size >= 500) continue;
+      const previo = mapa.get(cambio.codigo);
+      mapa.set(cambio.codigo,{...normalizarProducto(cambio),cantidad:previo?.cantidad || 1});
+    }
+    items = [...mapa.values()];
+    guardarListaLocal();
+    render();
+    if (!await guardarListaServidor()) await window.AppDialog.alert({titulo:"Etiquetas",mensaje:"No se pudo guardar la lista en el servidor. Los cambios siguen pendientes."});
+    if (pendientes.some(x => !mapa.has(x.codigo))) await window.AppDialog.alert({titulo:"Etiquetas",mensaje:"Se cargaron hasta 500 productos. Los restantes siguen pendientes."});
+  } catch(error) { await window.AppDialog.alert({titulo:"Etiquetas",mensaje:error.message}); }
+  finally { cargandoCambios = false; render(); }
+}
+async function imprimir() {
+  if (!itemsVisibles().length || impresionPendiente) return;
+  const usuario = identidadUsuario();
+  let confirmar = [];
+  if (!usuarioConsultado) {
+    try {
+      const pendientes = await consultarCambios();
+      if (usuario !== identidadUsuario() || usuarioConsultado) return;
+      const mapa = new Map(pendientes.map(x => [x.codigo,x]));
+      // Actualizar los precios pendientes antes de construir la hoja.
+      items = items.map(x => mapa.has(x.codigo) ? {...x,...normalizarProducto(mapa.get(x.codigo))} : x);
+      confirmar = items.filter(x => mapa.has(x.codigo)).map(x => ({codigo:x.codigo,revision:mapa.get(x.codigo).revision}));
+      guardarListaUsuario(); render();
+    } catch(error) { await window.AppDialog.alert({titulo:"Etiquetas",mensaje:"No se pudieron verificar los precios pendientes. Intentá nuevamente."}); return; }
+  }
+  impresionPendiente = {usuario,items:confirmar};
   construirHojaImpresion();
   requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
+}
+async function confirmarImpresionCambios() {
+  document.getElementById("etiquetasPrintSheet")?.remove();
+  const pendiente = impresionPendiente;
+  impresionPendiente = null;
+  if (!pendiente?.items.length || pendiente.usuario !== identidadUsuario()) return;
+  const ok = await window.AppDialog.confirm({titulo:"Confirmar impresión",mensaje:"¿Se imprimieron correctamente las etiquetas? Los cambios impresos dejarán de estar pendientes.",confirmarTexto:"Confirmar impresión",cancelarTexto:"No, mantener pendientes"});
+  if (!ok || pendiente.usuario !== identidadUsuario()) return;
+  try {
+    const r = await fetch(`${API_BASE_URL}/etiquetas/cambios/confirmar`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:pendiente.items})});
+    if (!r.ok) throw new Error();
+    await consultarCambios();
+  } catch(error) { await window.AppDialog.alert({titulo:"Etiquetas",mensaje:"No se pudo confirmar en el servidor. Los cambios pueden seguir pendientes."}); }
 }
 
 function esAdministradorEtiquetas() {
@@ -685,6 +746,7 @@ async function activar() {
   if (usuarioConsultado) await seleccionarListaEtiquetas();
   await sincronizarListaDesdeServidor();
   await cargarCatalogo().catch(() => {});
+  await consultarCambios().catch(() => { $("etiquetasCambiosCount").textContent = ""; });
   render();
 }
 
@@ -695,6 +757,7 @@ function desactivar() {
 
 function init() {
   iniciarPickerEtiquetas();
+  $("btnEtiquetasCambios")?.addEventListener("click", cargarCambios);
   $("etiquetasUsuarioSeleccionado")?.addEventListener("change", seleccionarListaEtiquetas);
   $("btnEtiquetasActualizarUsuario")?.addEventListener("click", async () => { await cargarSelectorUsuarios(); await seleccionarListaEtiquetas(); });
   $("btnEtiquetasEscanear")?.addEventListener("click", abrirScanner);
@@ -728,7 +791,7 @@ function init() {
     renderSugerenciasScanner(buscar(e.target.value));
   });
   $("etiquetasCodigoManual")?.addEventListener("keydown", (e) => { if (e.key === "Enter") $("btnEtiquetasCodigoManual")?.click(); });
-  window.addEventListener("afterprint", () => document.getElementById("etiquetasPrintSheet")?.remove());
+  window.addEventListener("afterprint", confirmarImpresionCambios);
   window.addEventListener("autoservicio:sesion", (event) => { usuarioConsultado = ""; listaConsultada = null; ++consultaSecuencia; void cargarSelectorUsuarios(); void cargarListaUsuario(event.detail); });
   window.addEventListener("focus", () => void sincronizarListaDesdeServidor());
   document.addEventListener("visibilitychange", () => {

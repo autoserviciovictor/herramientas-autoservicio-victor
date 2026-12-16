@@ -5375,7 +5375,7 @@ async function sincronizarProductosMaestrosEnTodaLaApp(catalogo, cliente) {
 
 async function ejecutarImportacionProductos(items, aplicarCambios = true) {
   // El archivo importado pasa a ser la fuente completa del catálogo.
-  // No se comparan altas ni modificaciones: Productos se reemplaza entero.
+  // El reemplazo registra altas y cambios de precio pendientes de etiquetar.
   const catalogo = [];
   const codigosVistos = new Set();
   let duplicadosArchivo = 0;
@@ -6646,6 +6646,26 @@ app.get("/etiquetas/lista/usuario/:usuario", requerirAdministrador, async (req, 
     console.error("Error al consultar etiquetas de usuario:", error);
     res.status(500).json({ ok: false, mensaje: "No se pudo consultar la lista" });
   }
+});
+
+app.get("/etiquetas/cambios", requerirAlgunModulo("etiquetas"), async (req,res) => {
+  try {
+    await asegurarInventarioProductosPostgres();
+    const r = await query(`SELECT p.code AS codigo, c.article AS articulo, c.price AS precio, p.revision
+      FROM label_pending_changes p JOIN product_catalog c ON c.code=p.code
+      WHERE c.price > 0 ORDER BY c.article, p.code`);
+    res.set("Cache-Control", "no-store").json({ok:true, items:r.rows});
+  } catch(error) { res.status(500).json({ok:false,mensaje:"No se pudieron consultar los cambios"}); }
+});
+app.post("/etiquetas/cambios/confirmar", requerirAlgunModulo("etiquetas"), async (req,res) => {
+  try {
+    await asegurarInventarioProductosPostgres();
+    const items = req.body?.items;
+    if (!Array.isArray(items) || items.length > 500 || items.some(x => typeof x?.codigo !== "string" || typeof x?.revision !== "string")) return res.status(400).json({ok:false});
+    const r = await query(`DELETE FROM label_pending_changes p USING jsonb_to_recordset($1::jsonb) AS x(codigo TEXT,revision TEXT)
+      WHERE p.code=x.codigo AND p.revision=x.revision`, [JSON.stringify(items)]);
+    res.json({ok:true, confirmados:r.rowCount});
+  } catch(error) { res.status(500).json({ok:false,mensaje:"No se pudo confirmar la impresión"}); }
 });
 
 app.get("/etiquetas/lista", requerirAlgunModulo("etiquetas"), async (req, res) => {

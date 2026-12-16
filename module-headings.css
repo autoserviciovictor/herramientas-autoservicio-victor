@@ -305,3 +305,10 @@ html body.en-bano .app #pantallaBano #banoTurnoActual .bano-current-actions butt
 #pantallaInicio .news-actions { display:flex; justify-content:flex-end; gap:8px; }
 #pantallaInicio #newsSave { background:#e91643; color:white; }
 #pantallaInicio .victor-home-news-list p { font-size:14px; overflow-wrap:anywhere; }
+
+/* Etiquetas: acción de cambios de catálogo, también disponible en móvil. */
+html body .app #pantallaEtiquetas header.av-module-heading #btnEtiquetasCambios {display:inline-flex!important;align-items:center;justify-content:center;gap:7px;background:#fff!important;color:#9e1233!important;border:1px solid #ffffff80!important;border-radius:999px!important;white-space:nowrap;padding:0 14px;min-height:42px;}
+#btnEtiquetasCambios svg {width:17px;height:17px;}
+#etiquetasCambiosCount:not(:empty){background:#fce4eb;border-radius:999px;padding:3px 7px;}
+@media(max-width:900px){html body .app #pantallaEtiquetas header.av-module-heading #btnEtiquetasCambios{flex:1 0 100%!important;margin:0!important;}}
+@media(min-width:901px){html body .app #pantallaEtiquetas header.av-module-heading #btnEtiquetasEscanear{margin-left:0!important;}}
