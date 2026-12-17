@@ -6571,7 +6571,8 @@ async function procesarProductosVencidos() {
     let retryNeeded = false;
     for (const registro of vencimientos) {
       const dias = diasDesdeHoyArgentina(registro.vencimiento);
-      if (dias === null || dias > 0) continue;
+      // Solo avisar el día del vencimiento (hora de Argentina).
+      if (dias !== 0) continue;
       const clave = claveProductoVencido(registro);
       if (enviadas.has(clave)) continue;
       const resultado = await notificarVencimientoAUsuarios(
@@ -6593,6 +6594,34 @@ async function procesarProductosVencidos() {
     procesandoNotificaciones = false;
   }
 }
+
+// Confirmaciones compartidas del aviso de apertura, independientes del centro push.
+let esquemaAvisoVencidos;
+function asegurarAvisoVencidos() {
+  if (!esquemaAvisoVencidos) esquemaAvisoVencidos = query(`CREATE TABLE IF NOT EXISTS aviso_vencidos_confirmaciones (
+    usuario TEXT NOT NULL, clave TEXT NOT NULL, confirmado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (usuario, clave)
+  )`).catch(error => { esquemaAvisoVencidos = null; throw error; });
+  return esquemaAvisoVencidos;
+}
+app.get("/notificaciones/aviso-vencidos", requerirSesion, async (req, res) => {
+  try {
+    await asegurarAvisoVencidos();
+    const resultado = await query("SELECT clave FROM aviso_vencidos_confirmaciones WHERE usuario = $1 AND confirmado_en >= NOW() - INTERVAL '3 days'", [normalizarUsuario(req.usuario.usuario)]);
+    res.set("Cache-Control", "no-store");
+    res.json({ ok: true, claves: resultado.rows.map(row => row.clave) });
+  } catch (error) { res.status(500).json({ ok: false, mensaje: "No se pudo consultar el aviso" }); }
+});
+app.post("/notificaciones/aviso-vencidos", requerirSesion, async (req, res) => {
+  try {
+    const claves = req.body?.claves;
+    if (!Array.isArray(claves) || !claves.length || claves.length > 5000 || claves.some(k => typeof k !== "string" || !k.length || k.length > 1000)) return res.status(400).json({ ok: false, mensaje: "Confirmación inválida" });
+    await asegurarAvisoVencidos();
+    await query(`INSERT INTO aviso_vencidos_confirmaciones (usuario, clave)
+      SELECT $1, unnest($2::text[]) ON CONFLICT (usuario, clave) DO NOTHING`, [normalizarUsuario(req.usuario.usuario), claves]);
+    res.json({ ok: true });
+  } catch (error) { res.status(500).json({ ok: false, mensaje: "No se pudo guardar el aviso" }); }
+});
 
 app.get("/notificaciones/centro", requerirSesion, async (req, res) => {
   try {

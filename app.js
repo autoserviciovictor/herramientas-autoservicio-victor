@@ -758,14 +758,23 @@ function fechaHoyLocalIso() {
 
 
 
-const AVISO_VENCIDOS_STORAGE_PREFIX = "autoservicio_aviso_vencidos_v1";
 let avisoVencidosEnCurso = false;
 
-function claveAvisoVencidosHoy() {
-  const usuario = String(window.AutoservicioAuth?.getUsuario?.()?.usuario || "sin-usuario")
-    .trim()
-    .toLowerCase();
-  return `${AVISO_VENCIDOS_STORAGE_PREFIX}:${usuario}:${fechaHoyLocalIso()}`;
+async function consultarConfirmacionesVencidos(method = "GET", claves = []) {
+  const token = window.AutoservicioAuth?.getToken?.();
+  if (!token) throw new Error("Sesión no disponible");
+  const respuesta = await fetch(`${API_BASE_URL}/notificaciones/aviso-vencidos`, {
+    method, cache: "no-store",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    ...(method === "POST" ? { body: JSON.stringify({ claves }) } : {}),
+  });
+  const data = await respuesta.json();
+  if (!respuesta.ok || !data.ok) throw new Error(data.mensaje || "No se pudo sincronizar el aviso");
+  return data.claves || [];
+}
+
+function identidadAvisoVencido(item) {
+  return JSON.stringify([item.codigo || item.articulo.toLocaleLowerCase("es"), item.vencimiento]);
 }
 
 function normalizarProductoVencidoParaAviso(item, origen) {
@@ -813,6 +822,8 @@ function abrirAvisoProductosVencidos(items) {
       .expiry-opening-alert__head h2{margin:0 0 5px;font-size:22px;color:#111827}.expiry-opening-alert__head p{margin:0;color:#64748b;line-height:1.4}
       .expiry-opening-alert__list{min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:9px;margin:0;padding:0 24px 20px;background:#fff}.expiry-opening-alert__item{padding:12px 14px;border:1px solid #e5e7eb;border-radius:14px;background:#f8fafc}.expiry-opening-alert__item strong{display:block;color:#111827}.expiry-opening-alert__meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:5px;font-size:12px;color:#64748b}
       .expiry-opening-alert__footer{position:relative;z-index:2;flex:0 0 auto;padding:0 24px 24px;background:#fff}.expiry-opening-alert__action{width:100%;border:0;border-radius:12px;padding:13px 18px;background:#ef233c;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+      #expiryOpeningAlert .expiry-opening-alert__action:focus,#expiryOpeningAlert .expiry-opening-alert__action:focus-visible,#expiryOpeningAlert .expiry-opening-alert__action:active{outline:none!important;box-shadow:none!important;border:0!important}
+      #expiryOpeningAlert .expiry-opening-alert__action:focus-visible{box-shadow:inset 0 0 0 2px #475569!important}
       @media(max-width:600px){.expiry-opening-alert{place-items:center;padding:16px}.expiry-opening-alert__dialog{width:100%;max-height:86vh;border-radius:22px}.expiry-opening-alert__head{padding:20px 20px 16px}.expiry-opening-alert__list{padding:0 20px 16px}.expiry-opening-alert__footer{padding:0 20px 20px}}
     </style>
     <section class="expiry-opening-alert__dialog" role="alertdialog" aria-modal="true" aria-labelledby="expiryOpeningAlertTitle">
@@ -828,12 +839,21 @@ function abrirAvisoProductosVencidos(items) {
     </section>`;
   document.body.appendChild(modal);
   document.body.classList.add("expiry-opening-alert-open");
-  const cerrar = () => cerrarAvisoProductosVencidos(modal);
+  const cerrar = async () => {
+    const boton = modal.querySelector(".expiry-opening-alert__action");
+    boton.disabled = true;
+    try {
+      await consultarConfirmacionesVencidos("POST", items.map(identidadAvisoVencido));
+      cerrarAvisoProductosVencidos(modal);
+    } catch (error) {
+      boton.textContent = "No se guardó. Reintentar";
+      boton.disabled = false;
+    }
+  };
   modal.querySelector(".expiry-opening-alert__action")?.addEventListener("click", cerrar);
   modal.querySelector(".expiry-opening-alert__action")?.focus();
 }
 
-const avisosVencidosProcesadosEnSesion = new Set();
 
 async function mostrarAvisoProductosVencidosAlAbrir() {
   if (avisoVencidosEnCurso || !window.AutoservicioAuth?.getUsuario?.()) return;
@@ -841,8 +861,8 @@ async function mostrarAvisoProductosVencidosAlAbrir() {
   const puedeLotes = window.AutoservicioAuth?.puedeVerModulo?.("lotes") === true;
   if (!puedeVencimientos && !puedeLotes) return;
 
-  const clave = claveAvisoVencidosHoy();
-  if (avisosVencidosProcesadosEnSesion.has(clave) || localStorage.getItem(clave) === "1") return;
+  if (document.getElementById("expiryOpeningAlert")) return;
+  const usuarioInicial = window.AutoservicioAuth.getUsuario().usuario;
   avisoVencidosEnCurso = true;
   try {
     const hoy = fechaHoyLocalIso();
@@ -862,12 +882,11 @@ async function mostrarAvisoProductosVencidosAlAbrir() {
     // Si una fuente habilitada falla, no marcamos el aviso como procesado: se reintentará
     // en la próxima apertura para no ocultar vencimientos por un error de red.
     if (resultados.every((r) => r.status === "fulfilled")) {
-      avisosVencidosProcesadosEnSesion.add(clave);
-      try { localStorage.setItem(clave, "1"); } catch (error) {
-        // Marcador opcional: el aviso se mantiene funcional aunque localStorage esté lleno.
-        console.info("Recordatorio gestionado en memoria; almacenamiento local sin espacio.");
-      }
-      if (items.length) abrirAvisoProductosVencidos(items);
+      if (!items.length) return;
+      const confirmadas = new Set(await consultarConfirmacionesVencidos());
+      if (window.AutoservicioAuth?.getUsuario?.()?.usuario !== usuarioInicial) return;
+      const pendientes = items.filter(item => !confirmadas.has(identidadAvisoVencido(item)));
+      if (pendientes.length) abrirAvisoProductosVencidos(pendientes);
     }
   } catch (error) {
     console.warn("No se pudo preparar el recordatorio de productos vencidos:", error);
